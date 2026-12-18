@@ -18,6 +18,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameRound/GameRoundClockComponent.h"
 #include "HAL/IConsoleManager.h"
+#include "Progression/ShipUpgradeDefinition.h"
 #include "Ship/SKKBShipPawn.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -356,6 +357,16 @@ void FCargoRingSpec::Define()
 			TestTrue(TEXT("full"), Ring->IsFull());
 		});
 
+		It("the pickup radius is 20, 30, 60 and 100 m from level 0 to level 3", [this]()
+		{
+			const UShipUpgradeDefinition* Upgrades = GetDefault<UShipUpgradeDefinition>();
+			const float Level0RadiusCm = GetDefault<UShipCargoTuning>()->PickupRadiusCm;
+			TestEqual(TEXT("level 0"), Upgrades->GetValue(EShipUpgrade::PickupRange, 0, Level0RadiusCm), 2000.f);
+			TestEqual(TEXT("level 1"), Upgrades->GetValue(EShipUpgrade::PickupRange, 1, Level0RadiusCm), 3000.f);
+			TestEqual(TEXT("level 2"), Upgrades->GetValue(EShipUpgrade::PickupRange, 2, Level0RadiusCm), 6000.f);
+			TestEqual(TEXT("level 3"), Upgrades->GetValue(EShipUpgrade::PickupRange, 3, Level0RadiusCm), 10000.f);
+		});
+
 		It("the saved ring Blueprint keeps the game's numbers", [this]()
 		{
 			const UClass* RingClass = LoadClass<ACargoRing>(nullptr, TEXT("/Game/Cargo/BP_SaturnRing.BP_SaturnRing_C"));
@@ -370,7 +381,7 @@ void FCargoRingSpec::Define()
 			}
 			TestEqual(TEXT("capacity"), Defaults->GetCapacity(), 60);
 			TestEqual(TEXT("launch cooldown"), Defaults->GetTuning().LaunchCooldownS, 0.25f);
-			TestEqual(TEXT("pickup radius"), Defaults->GetTuning().PickupRadiusCm, 1000.f);
+			TestEqual(TEXT("pickup radius"), Defaults->GetTuning().PickupRadiusCm, 2000.f);
 			TestEqual(TEXT("shoot range"), Defaults->GetTuning().ShootRangeM, 300.f);
 			TestEqual(TEXT("auto send range"), Defaults->GetTuning().AutoSendRangeM, 30.f);
 		});

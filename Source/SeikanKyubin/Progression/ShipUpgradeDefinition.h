@@ -44,7 +44,7 @@ class SEIKANKYUBIN_API UShipUpgradeDefinition : public UDataAsset
 public:
 	/** The pickup sphere's radius at this level; it replaces the cargo tuning's PickupRadiusCm. */
 	UPROPERTY(EditAnywhere, Category = "Upgrades", meta = (ClampMin = "0", Units = "cm"))
-	float PickupRadiusCm[3] = { 2000.f, 4000.f, 8000.f };
+	float PickupRadiusCm[3] = { 3000.f, 6000.f, 10000.f };
 
 	/** The cargo ring's capacity at this PickupRange level; it replaces the cargo tuning's Capacity. */
 	UPROPERTY(EditAnywhere, Category = "Upgrades", meta = (ClampMin = "1"))
