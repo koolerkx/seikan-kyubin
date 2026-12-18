@@ -1155,7 +1155,15 @@ void ASKKBShipPawn::PickUpCargoInSphere()
 	const double RadiusCm = PickupSphere->GetScaledSphereRadius();
 	for (ACargoSourceActor* Source : TActorRange<ACargoSourceActor>(GetWorld()))
 	{
-		Source->TakeCargoInSphere(Centre, RadiusCm, [this](const FCargoPickup& Pickup) { return CargoRing->PickUp(Pickup); });
+		Source->TakeCargoInSphere(Centre, RadiusCm, [this](const FCargoPickup& Pickup)
+		{
+			const bool bPickedUp = CargoRing->PickUp(Pickup);
+			if (bPickedUp)
+			{
+				ScoreComponent->NotifyCargoPickup();
+			}
+			return bPickedUp;
+		});
 		if (CargoRing->IsFull())
 		{
 			return;

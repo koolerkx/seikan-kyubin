@@ -90,7 +90,8 @@ namespace
 			? ScoreCombo::LabelFor(ESKKBScoreEventKind::Delivery, false) : Delivery.KindLabel;
 		const FString Label = Delivery.CargoName.IsEmpty() ? KindLabel : KindLabel + TEXT("：") + Delivery.CargoName;
 		ScoreCombo::ApplyEvent(State, Frame, ESKKBScoreEventKind::Delivery, Label, EventParams.BasePoints * Scale,
-			EventParams, State.ChainCount, Params);
+			EventParams, State.ChainCount, Params,
+			bLoose ? TOptional<float>(Params.LooseCargoDeliveryEnergy) : TOptional<float>());
 		FScoreEvent& Event = Frame.Events.Last();
 		Event.OutcomeScale = OutcomeScale;
 		Event.Scale = Scale;
@@ -133,17 +134,13 @@ FScoreFrame ScoreCombo::Step(FScoreComboState& State, const FScoreStepInput& Inp
 
 	const bool bRideEndedWithProtectedCombo = TrackRide(State, Input);
 
-	// 1. Flight reward and energy: the rate follows the speed tier, and burning spends more than it earns.
+	// 1. Flight reward and energy: the score follows the speed tier, the energy is flat while flight score is paid.
 	const float Rate = FlightRate(Input.SpeedMs, Params);
 	State.TotalScore += Rate * Dt;
-	if (Input.bBurning)
-	{
-		State.Energy += (static_cast<double>(Rate) - Params.AfterburnerEnergyCost) * Dt;
-	}
-	else
-	{
-		State.Energy += static_cast<double>(Rate) * Dt;
-	}
+	const double FlightEnergyRate = Rate > 0.f ? static_cast<double>(Params.FlightEnergyPerSecond) : 0.0;
+	const double BurnCostRate = Input.bBurning ? static_cast<double>(Params.AfterburnerEnergyCost) : 0.0;
+	State.Energy += (FlightEnergyRate - BurnCostRate) * Dt
+		+ static_cast<double>(Input.CargoPickups) * Params.CargoPickupEnergy;
 	State.Energy = FMath::Clamp(State.Energy, 0.0, static_cast<double>(Params.EnergyMax));
 	if (Input.bBurning && State.Energy <= 0.0)
 	{
@@ -335,11 +332,11 @@ FString ScoreCombo::LabelFor(ESKKBScoreEventKind Kind, bool bBurning)
 
 void ScoreCombo::ApplyEvent(FScoreComboState& State, FScoreFrame& Frame, ESKKBScoreEventKind Kind,
 	const FString& Label, float Base, const FSKKBScoreEventParams& EventParams, int32 Chain,
-	const FSKKBScoreParams& Params)
+	const FSKKBScoreParams& Params, TOptional<float> EnergyGain)
 {
 	const bool bWasClosed = !State.bComboActive;
 	const float MultBefore = State.Mult;
-	State.Energy = FMath::Min(static_cast<double>(Params.EnergyMax), State.Energy + Base);
+	State.Energy = FMath::Min(static_cast<double>(Params.EnergyMax), State.Energy + EnergyGain.Get(Base));
 	State.Pool += Base;
 	State.Mult = FMath::Min(Params.MultMax, State.Mult + EventParams.MultStep);
 	State.bComboActive = true;

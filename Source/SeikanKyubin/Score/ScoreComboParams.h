@@ -28,7 +28,7 @@ struct SEIKANKYUBIN_API FSKKBScoreEventParams
 {
 	GENERATED_BODY()
 
-	/** Points added to the pool and energy by one event. */
+	/** Points added to the pool by one event; also its energy, except for a loose cargo delivery. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
 	float BasePoints = 0.f;
 
@@ -70,21 +70,33 @@ struct SEIKANKYUBIN_API FSKKBScoreParams
 
 	/** Energy spent per second while burning, energy points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float AfterburnerEnergyCost = 4500.f;
+	float AfterburnerEnergyCost = 1500.f;
 
-	/** Flight rate at the move tier, points/s (also energy points/s when not burning). */
+	/** Energy added by one loose cargo delivery, energy points; its score is DeliveryLooseCargo.BasePoints. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float LooseCargoDeliveryEnergy = 2000.f;
+
+	/** Energy added by one cargo picked up in play, energy points; a pickup gives no score. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float CargoPickupEnergy = 300.f;
+
+	/** Energy gained per second while flight score is paid (speed at or above SpeedMoveMin), energy points/s. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float FlightEnergyPerSecond = 500.f;
+
+	/** Flight rate at the move tier, points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
 	float RateMove = 50.f;
 
-	/** Flight rate at the mid tier, points/s (also energy points/s when not burning). */
+	/** Flight rate at the mid tier, points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
 	float RateMid = 150.f;
 
-	/** Flight rate at the high tier, points/s (also energy points/s when not burning). */
+	/** Flight rate at the high tier, points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
 	float RateHigh = 400.f;
 
-	/** Flight rate at the burn tier, points/s (also energy points/s when not burning). */
+	/** Flight rate at the burn tier, points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
 	float RateBurn = 600.f;
 

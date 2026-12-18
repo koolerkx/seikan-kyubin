@@ -199,6 +199,11 @@ void USKKBScoreComponent::NotifyDelivery(const FDeliveryFact& Fact)
 	PendingDeliveries.Add(Fact);
 }
 
+void USKKBScoreComponent::NotifyCargoPickup()
+{
+	++PendingCargoPickups;
+}
+
 void USKKBScoreComponent::HandleDeliveryFact(const FDeliveryFact& Fact)
 {
 	if (Fact.Type == DeliveryTags::CargoDelivered && Fact.Ship.Get() == GetOwner())
@@ -450,6 +455,8 @@ void USKKBScoreComponent::StepWithSample(const FSKKBScoreSample& Sample, float D
 	Input.TurnRateRatio = FMath::Max(YawRatio, PitchRatio);
 	const TArray<FScoreDelivery> Deliveries = TakePendingDeliveries();
 	Input.Deliveries = Deliveries;
+	Input.CargoPickups = PendingCargoPickups;
+	PendingCargoPickups = 0;
 	Input.bPlanetHit = bPendingPlanetHit;
 	bPendingPlanetHit = false;
 
@@ -498,6 +505,7 @@ TArray<FScoreDelivery> USKKBScoreComponent::TakePendingDeliveries()
 void USKKBScoreComponent::DropPendingInput()
 {
 	PendingDeliveries.Reset();
+	PendingCargoPickups = 0;
 	PendingLatchIds.Reset();
 	bPendingPlanetHit = false;
 	bContactSinceLastStep = false;
@@ -709,6 +717,7 @@ void USKKBScoreComponent::DoReset()
 	}
 
 	PendingDeliveries.Reset();
+	PendingCargoPickups = 0;
 	PendingLatchIds.Reset();
 	bPendingPlanetHit = false;
 	bDrifting = false;

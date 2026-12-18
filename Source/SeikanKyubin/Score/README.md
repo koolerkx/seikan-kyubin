@@ -3,13 +3,15 @@
 `USKKBScoreComponent` lives on every SKKB ship (`ASKKBShipPawn::GetScoreComponent()`), ticks after the ship so
 it reads that frame's flight, and runs the score and combo rules of
 [issue #8](https://github.com/HAL-205-Mirai/seikan-kyubin/issues/8): flight income follows the speed tier (nothing
-under 5 m/s, then 50, 150, 400 and 600 points/s at 5, 50, 80 and 95 m/s) straight into the total and the energy (the
-same rate, less the afterburner's 4,500 points/s while it is lit; the energy cap is 30,000); near misses (1,000, or
+under 5 m/s, then 50, 150, 400 and 600 points/s at 5, 50, 80 and 95 m/s) straight into the total; the energy gains a
+flat 500/s while that flight income is paid (5 m/s or more), less the afterburner's 1,500/s while it is lit, and the energy cap is
+30,000 (a full gauge burns for 20 s with no income). One cargo picked up in play adds 300 energy and nothing
+else (no score, pool, multiplier, chain or window refresh). Near misses (1,000, or
 1,500 while the afterburner is lit, passing within 3 m of a body at 30 m/s or more), sharp turns (200 for 30 degrees at
 75 % of the reachable turn rate, 0.6 s cooldown), drifts (500, 1,000 and 3,000, each paid once when the drift charge
 reaches its level) and deliveries (1,000 per loose cargo; 30,000 times the cargo factor and the outcome scale per special
 order) add their base to the pool, the energy and the multiplier (1.00 to 5.00; steps of 0.25, 0.10 for a sharp turn, 1.5
-for a special order) and open or refresh a 3 s combo window; when the window runs out, a planet is newly hit, or the
+for a special order), except that a loose cargo adds 2,000 energy for its 1,000 pool, and open or refresh a 3 s combo window; when the window runs out, a planet is newly hit, or the
 match ends, the pool is paid out as `floor(pool x mult)` into the total, the pool empties and the multiplier returns
 to 1. A combo open when an expressway ride starts is protected while riding: the countdown stands still and the exit
 gives a full 3 s. A round starts with a third of the energy cap, and the afterburner needs a new key press after the

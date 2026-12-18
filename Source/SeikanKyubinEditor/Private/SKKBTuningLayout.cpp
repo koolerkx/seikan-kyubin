@@ -215,7 +215,8 @@ namespace SKKBTuningLayout
 		{
 			return { ScoreDeliveryGroup, NAME_None };
 		}
-		if (Name == TEXT("EnergyMax") || Name == TEXT("AfterburnerEnergyCost"))
+		if (Name == TEXT("EnergyMax") || Name == TEXT("AfterburnerEnergyCost") || Name == TEXT("LooseCargoDeliveryEnergy")
+			|| Name == TEXT("CargoPickupEnergy") || Name == TEXT("FlightEnergyPerSecond"))
 		{
 			return { ScoreEnergyGroup, NAME_None };
 		}

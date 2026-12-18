@@ -169,6 +169,9 @@ public:
 	/** Counts one delivery that carries its fact; it is applied at the next step. */
 	void NotifyDelivery(const FDeliveryFact& Fact);
 
+	/** Counts one cargo picked up in play; it gives CargoPickupEnergy at the next step and nothing else. */
+	void NotifyCargoPickup();
+
 	/** Counts a Cargo.Delivered fact of the owner ship; every other fact is ignored. */
 	void HandleDeliveryFact(const FDeliveryFact& Fact);
 
@@ -216,6 +219,8 @@ public:
 	const TSet<int32>& GetLatchedBodyIdsForTest() const { return State.LatchedBodyIds; }
 
 	const TArray<FDeliveryFact>& GetPendingDeliveriesForTest() const { return PendingDeliveries; }
+
+	int32 GetPendingCargoPickupsForTest() const { return PendingCargoPickups; }
 #endif
 
 protected:
@@ -296,6 +301,9 @@ private:
 
 	/** The deliveries waiting for the next step; the rules read each one's cargo scale and rule penalty. */
 	TArray<FDeliveryFact> PendingDeliveries;
+
+	/** The pickups waiting for the next step. */
+	int32 PendingCargoPickups = 0;
 
 	TWeakObjectPtr<UDeliveryEventsComponent> DeliveryEvents;
 	FDelegateHandle DeliveryFactHandle;

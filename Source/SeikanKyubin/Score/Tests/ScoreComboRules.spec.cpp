@@ -43,7 +43,10 @@ void FScoreComboRulesSpec::Define()
 		TestEqual(TEXT("ComboWindowSeconds"), D.ComboWindowSeconds, 3.f, 1e-6f);
 		TestEqual(TEXT("MultMax"), D.MultMax, 5.f, 1e-6f);
 		TestEqual(TEXT("EnergyMax"), D.EnergyMax, 30000.f, 1e-6f);
-		TestEqual(TEXT("AfterburnerEnergyCost"), D.AfterburnerEnergyCost, 4500.f, 1e-6f);
+		TestEqual(TEXT("AfterburnerEnergyCost"), D.AfterburnerEnergyCost, 1500.f, 1e-6f);
+		TestEqual(TEXT("LooseCargoDeliveryEnergy"), D.LooseCargoDeliveryEnergy, 2000.f, 1e-6f);
+		TestEqual(TEXT("CargoPickupEnergy"), D.CargoPickupEnergy, 300.f, 1e-6f);
+		TestEqual(TEXT("FlightEnergyPerSecond"), D.FlightEnergyPerSecond, 500.f, 1e-6f);
 		TestEqual(TEXT("RateMove"), D.RateMove, 50.f, 1e-6f);
 		TestEqual(TEXT("RateMid"), D.RateMid, 150.f, 1e-6f);
 		TestEqual(TEXT("RateHigh"), D.RateHigh, 400.f, 1e-6f);
@@ -95,10 +98,11 @@ void FScoreComboRulesSpec::Define()
 		struct FCase
 		{
 			float Speed;
-			double Expected;
+			double ExpectedScore;
+			double ExpectedEnergy;
 		};
 		const FCase Cases[] = {
-			{ 4.9f, 0.0 }, { 5.f, 5.0 }, { 50.f, 15.0 }, { 80.f, 40.0 }, { 95.f, 60.0 }
+			{ 4.9f, 0.0, 0.0 }, { 5.f, 5.0, 20.0 }, { 50.f, 15.0, 20.0 }, { 80.f, 40.0, 20.0 }, { 95.f, 60.0, 20.0 }
 		};
 		for (const FCase& Case : Cases)
 		{
@@ -107,8 +111,8 @@ void FScoreComboRulesSpec::Define()
 			Input.SpeedMs = Case.Speed;
 			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f, P);
 
-			TestEqual(*FString::Printf(TEXT("score at %.1f m/s"), Case.Speed), State.TotalScore, Case.Expected, 1e-9);
-			TestEqual(*FString::Printf(TEXT("energy at %.1f m/s"), Case.Speed), State.Energy, Case.Expected, 1e-9);
+			TestEqual(*FString::Printf(TEXT("score at %.1f m/s"), Case.Speed), State.TotalScore, Case.ExpectedScore, 1e-9);
+			TestEqual(*FString::Printf(TEXT("energy at %.1f m/s"), Case.Speed), State.Energy, Case.ExpectedEnergy, 1e-9);
 			TestEqual(*FString::Printf(TEXT("pool at %.1f m/s"), Case.Speed), State.Pool, 0.0, 1e-9);
 			TestEqual(*FString::Printf(TEXT("mult at %.1f m/s"), Case.Speed), State.Mult, 1.f, 1e-6f);
 			TestFalse(*FString::Printf(TEXT("combo closed at %.1f m/s"), Case.Speed), State.bComboActive);
@@ -125,8 +129,8 @@ void FScoreComboRulesSpec::Define()
 			double ExpectedEnergy;
 		};
 		const FCase Cases[] = {
-			{ 4.9f, 0.0, 390.0 }, { 5.f, 5.0, 395.0 }, { 50.f, 15.0, 405.0 },
-			{ 80.f, 40.0, 430.0 }, { 95.f, 60.0, 450.0 }
+			{ 4.9f, 0.0, 390.0 }, { 5.f, 5.0, 410.0 }, { 50.f, 15.0, 410.0 },
+			{ 80.f, 40.0, 410.0 }, { 95.f, 60.0, 410.0 }
 		};
 		for (const FCase& Case : Cases)
 		{
@@ -160,6 +164,107 @@ void FScoreComboRulesSpec::Define()
 		Input.bBurning = false;
 		ScoreCombo::Step(Full, Input, 1.f, P);
 		TestEqual(TEXT("earning above the cap clamps to the cap"), Full.Energy, 1000.0, 1e-9);
+	});
+
+	Describe("energy sources at the real defaults", [this]()
+	{
+		const FSKKBScoreParams D;
+
+		It("burns a full gauge for exactly 20 seconds with no income", [this, D]()
+		{
+			FScoreComboState State;
+			State.Energy = D.EnergyMax;
+			FScoreStepInput Input = MakeInput();
+			Input.bBurning = true;
+
+			constexpr float StepSeconds = 0.5f;
+			float BurnedSeconds = 0.f;
+			while (State.Energy > 0.0 && BurnedSeconds < 60.f)
+			{
+				ScoreCombo::Step(State, Input, StepSeconds, D);
+				BurnedSeconds += StepSeconds;
+			}
+
+			TestEqual(TEXT("seconds burned"), BurnedSeconds, 20.f, 1e-4f);
+			TestEqual(TEXT("energy"), State.Energy, 0.0, 1e-9);
+			TestTrue(TEXT("locked at zero"), State.bAfterburnerLocked);
+		});
+
+		It("pays 2000 energy and 1000 pool for one loose cargo delivery", [this, D]()
+		{
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = OneDelivery;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, D);
+
+			TestEqual(TEXT("energy"), State.Energy, 2000.0, 1e-9);
+			TestEqual(TEXT("pool"), State.Pool, 1000.0, 1e-9);
+			if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+			{
+				TestEqual(TEXT("event base"), Frame.Events[0].Base, 1000.f, 1e-6f);
+			}
+		});
+
+		It("pays 300 energy and nothing else for one pickup", [this, D]()
+		{
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.CargoPickups = 1;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, D);
+
+			TestEqual(TEXT("energy"), State.Energy, 300.0, 1e-9);
+			TestEqual(TEXT("total score"), State.TotalScore, 0.0, 1e-9);
+			TestEqual(TEXT("pool"), State.Pool, 0.0, 1e-9);
+			TestEqual(TEXT("mult"), State.Mult, 1.f, 1e-6f);
+			TestEqual(TEXT("chain"), State.ChainCount, 0);
+			TestFalse(TEXT("combo closed"), State.bComboActive);
+			TestEqual(TEXT("no events"), Frame.Events.Num(), 0);
+
+			Input.CargoPickups = 2;
+			ScoreCombo::Step(State, Input, 1.f / 60.f, D);
+			TestEqual(TEXT("two more pickups"), State.Energy, 900.0, 1e-9);
+		});
+
+		It("pays 500 energy per second at every flight speed band while the score follows the band", [this, D]()
+		{
+			struct FCase
+			{
+				float Speed;
+				double ExpectedScore;
+				double ExpectedEnergy;
+			};
+			const FCase Cases[] = {
+				{ 4.9f, 0.0, 0.0 }, { 5.f, 50.0, 500.0 }, { 50.f, 150.0, 500.0 }, { 80.f, 400.0, 500.0 }, { 95.f, 600.0, 500.0 }
+			};
+			for (const FCase& Case : Cases)
+			{
+				FScoreComboState State;
+				FScoreStepInput Input = MakeInput();
+				Input.SpeedMs = Case.Speed;
+				ScoreCombo::Step(State, Input, 1.f, D);
+
+				TestEqual(*FString::Printf(TEXT("score at %.1f m/s"), Case.Speed), State.TotalScore, Case.ExpectedScore, 1e-9);
+				TestEqual(*FString::Printf(TEXT("energy at %.1f m/s"), Case.Speed), State.Energy, Case.ExpectedEnergy, 1e-9);
+			}
+		});
+
+		It("keeps a special order's energy equal to its base points", [this, D]()
+		{
+			FScoreDelivery Order;
+			Order.bLooseCargo = false;
+			const TArray<FScoreDelivery> Orders = { Order };
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = Orders;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, D);
+
+			if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+			{
+				TestEqual(TEXT("event base"), Frame.Events[0].Base, 30000.f, 1e-3f);
+			}
+			TestEqual(TEXT("energy equals the base points"), State.Energy, 30000.0, 1e-9);
+			TestEqual(TEXT("pool equals the base points"), State.Pool, 30000.0, 1e-9);
+		});
 	});
 
 	It("settles once after the window", [this]()

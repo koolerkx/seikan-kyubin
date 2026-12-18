@@ -282,6 +282,9 @@ namespace
 		{ TEXT("DeliveryPerfectScale"), TEXT("Delivery"), nullptr },
 		{ TEXT("EnergyMax"), TEXT("Energy"), nullptr },
 		{ TEXT("AfterburnerEnergyCost"), TEXT("Energy"), nullptr },
+		{ TEXT("LooseCargoDeliveryEnergy"), TEXT("Energy"), nullptr },
+		{ TEXT("CargoPickupEnergy"), TEXT("Energy"), nullptr },
+		{ TEXT("FlightEnergyPerSecond"), TEXT("Energy"), nullptr },
 	};
 
 	/**

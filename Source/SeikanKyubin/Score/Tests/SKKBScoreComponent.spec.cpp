@@ -368,6 +368,62 @@ void FSKKBScoreComponentSpec::Define()
 		TestEqual(TEXT("nothing left queued"), FreshScore->GetPendingDeliveriesForTest().Num(), 0);
 	});
 
+	It("gives a picked-up cargo energy only: no score, pool, multiplier, chain, window refresh or event", [this]()
+	{
+		USKKBScoreComponent* Component = Score();
+		USKKBScoreTestListener* Listener = Listen(Component);
+		if (!TestNotNull(TEXT("score component"), Component) || !TestNotNull(TEXT("listener"), Listener))
+		{
+			return;
+		}
+		Component->EmitEventForDebug(ESKKBScoreEventKind::NearMiss);
+		Step(Sample(FVector::ZeroVector), 0.5f);
+		const FSKKBScoreSnapshot Before = Component->GetSnapshot();
+		const int32 EventsBefore = Listener->EventCount;
+
+		Component->NotifyCargoPickup();
+		TestEqual(TEXT("the pickup waits for the step"), Component->GetPendingCargoPickupsForTest(), 1);
+		Step(Sample(FVector::ZeroVector), 0.5f);
+		const FSKKBScoreSnapshot After = Component->GetSnapshot();
+
+		TestEqual(TEXT("the step consumes the pickup"), Component->GetPendingCargoPickupsForTest(), 0);
+		TestEqual(TEXT("energy"), After.Energy - Before.Energy, 30.f, 1e-4f);
+		TestEqual(TEXT("total score"), After.TotalScore, Before.TotalScore, 1e-9);
+		TestEqual(TEXT("pool"), After.Pool, Before.Pool, 1e-9);
+		TestEqual(TEXT("mult"), After.Mult, Before.Mult, 1e-6f);
+		TestEqual(TEXT("chain"), After.ChainCount, Before.ChainCount);
+		TestEqual(TEXT("the combo only counts down, it is not refreshed"), After.ComboTimeLeft, Before.ComboTimeLeft - 0.5f, 1e-4f);
+		TestEqual(TEXT("no score event"), Listener->EventCount, EventsBefore);
+	});
+
+	It("gives no pickup energy when the round is not in play", [this]()
+	{
+		ASKKBGameState* GameState = World->SpawnActor<ASKKBGameState>(ASKKBGameState::StaticClass(), FTransform::Identity);
+		if (!TestNotNull(TEXT("game state"), GameState))
+		{
+			return;
+		}
+		World->SetGameState(GameState);
+		ASKKBShipPawn* FreshShip = SKKBScoreTest::SpawnShip(World);
+		USKKBScoreComponent* FreshScore = FreshShip ? FreshShip->GetScoreComponent() : nullptr;
+		if (!TestNotNull(TEXT("fresh score component"), FreshScore))
+		{
+			return;
+		}
+		FreshShip->DispatchBeginPlay();
+		FreshScore->SetTuningForTest(SKKBScoreTest::MakeTestTuning(FreshShip));
+		UGameRoundClockComponent* RoundClock = GameState->GetGameRoundClock();
+		RoundClock->BeginRoundForTest(true, 5.f);
+
+		FreshScore->NotifyCargoPickup();
+		FreshScore->StepForTest(Sample(FVector::ZeroVector), 1.f / 60.f);
+		TestEqual(TEXT("the opening drops the pickup"), FreshScore->GetPendingCargoPickupsForTest(), 0);
+
+		RoundClock->AdvanceForTest(5.f);
+		FreshScore->StepForTest(Sample(FVector::ZeroVector), 1.f / 60.f);
+		TestEqual(TEXT("only the round start energy, no pickup energy"), FreshScore->GetSnapshot().Energy, 1000.f / 3.f, 1e-3f);
+	});
+
 	It("ignores actors that are neither planets nor tagged targets", [this]()
 	{
 		USKKBScoreComponent* Component = Score();

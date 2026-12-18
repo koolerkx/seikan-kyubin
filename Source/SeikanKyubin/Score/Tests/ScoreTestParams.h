@@ -3,8 +3,8 @@
 #include "Score/ScoreComboParams.h"
 
 /**
- * The rule numbers the score specs run with: the C++ defaults written out field by field, so that only the one
- * spec that pins FSKKBScoreParams{} fails when a default is tuned.
+ * The rule numbers the score specs run with, written out field by field, so that only the specs that read
+ * FSKKBScoreParams{} fail when a default is tuned.
  */
 inline FSKKBScoreParams MakeScoreTestParams()
 {
@@ -13,6 +13,9 @@ inline FSKKBScoreParams MakeScoreTestParams()
 	P.MultMax = 5.f;
 	P.EnergyMax = 1000.f;
 	P.AfterburnerEnergyCost = 110.f;
+	P.LooseCargoDeliveryEnergy = 70.f;
+	P.CargoPickupEnergy = 30.f;
+	P.FlightEnergyPerSecond = 20.f;
 	P.RateMove = 5.f;
 	P.RateMid = 15.f;
 	P.RateHigh = 40.f;

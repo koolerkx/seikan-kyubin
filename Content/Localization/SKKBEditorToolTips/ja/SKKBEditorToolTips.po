@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SKKBEditorToolTips\n"
-"POT-Creation-Date: 2026-12-18 16:52\n"
-"PO-Revision-Date: 2026-12-18 16:52\n"
+"POT-Creation-Date: 2026-12-18 17:11\n"
+"PO-Revision-Date: 2026-12-18 17:11\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -129,8 +129,8 @@ msgstr "水平方向の視野角（度）。「速度でカメラ距離と視野
 #. SourceLocation:	Meta-data for key ToolTip of member BasePoints in SKKBScoreEventParams (type: FloatProperty, owner: SKKBScoreEventParams)
 #: Meta-data for key ToolTip of member BasePoints in SKKBScoreEventParams (type: FloatProperty, owner: SKKBScoreEventParams)
 msgctxt "UObjectToolTips,SKKBScoreEventParams:BasePoints"
-msgid "Points added to the pool and energy by one event."
-msgstr "1回のイベントでプールとエネルギーに加算される点数です。"
+msgid "Points added to the pool by one event; also its energy, except for a loose cargo delivery."
+msgstr "1回のイベントでプールに加算される点数です。カーゴの納品以外では、エネルギーにも同じ値が加算されます。"
 
 #. Key:	FlightControlParams:bCameraCollisionTest
 #. SourceLocation:	Meta-data for key ToolTip of member bCameraCollisionTest in FlightControlParams (type: BoolProperty, owner: FlightControlParams)
@@ -348,6 +348,13 @@ msgstr "追尾カメラ：アフターバーナー時の最高速度で視点が
 msgctxt "UObjectToolTips,FlightControlParams:CameraTiltInterpSpeed"
 msgid "Chase camera: how fast the tilt eases toward its target, 1/s (0 = at once)."
 msgstr "追尾カメラ：傾きが目標へ近づく速さ（1/秒、0 で即座に反映）。"
+
+#. Key:	SKKBScoreParams:CargoPickupEnergy
+#. SourceLocation:	Meta-data for key ToolTip of member CargoPickupEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member CargoPickupEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:CargoPickupEnergy"
+msgid "Energy added by one cargo picked up in play, energy points; a pickup gives no score."
+msgstr "プレイ中にカーゴを1個回収するたびに増えるエネルギー（エネルギー）。回収では点数は入りません。"
 
 #. Key:	SKKBExpresswayTuning:CenteringLeadS
 #. SourceLocation:	Meta-data for key ToolTip of member CenteringLeadS in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
@@ -1196,6 +1203,13 @@ msgctxt "UObjectToolTips,FlightControlParams"
 msgid "Every flight-control tunable: speed, flat turn and pitch, the visual model tilt, the drift and the camera and free\nlook. Ported from the Jet4 prototype (af98902); the wings stay level and the model tilt is visual only."
 msgstr "飛行操作の設定値一式：速度、水平旋回とピッチ、モデルの見た目の傾き、ドリフト、カメラとフリールックです。Jet4 プロトタイプ（af98902）から移植しました。翼は水平のままで、モデルの傾きは見た目だけです。"
 
+#. Key:	SKKBScoreParams:FlightEnergyPerSecond
+#. SourceLocation:	Meta-data for key ToolTip of member FlightEnergyPerSecond in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member FlightEnergyPerSecond in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:FlightEnergyPerSecond"
+msgid "Energy gained per second while flight score is paid (speed at or above SpeedMoveMin), energy points/s."
+msgstr "飛行点が入っている間（速度が SpeedMoveMin 以上）に1秒あたりに増えるエネルギー（エネルギー/秒）。"
+
 #. Key:	SKKBExpresswayTuning:FlowAccelMs2
 #. SourceLocation:	Meta-data for key ToolTip of member FlowAccelMs2 in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
 #: Meta-data for key ToolTip of member FlowAccelMs2 in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
@@ -1392,6 +1406,13 @@ msgctxt "UObjectToolTips,FlightBodyParams:LandedMaxSpeed"
 msgid "Max linear speed for LANDED, m/s."
 msgstr "LANDED と判定される最大速度（m/s）。"
 
+#. Key:	SKKBScoreParams:LooseCargoDeliveryEnergy
+#. SourceLocation:	Meta-data for key ToolTip of member LooseCargoDeliveryEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member LooseCargoDeliveryEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:LooseCargoDeliveryEnergy"
+msgid "Energy added by one loose cargo delivery, energy points; its score is DeliveryLooseCargo.BasePoints."
+msgstr "カーゴ射出の配送1回で増えるエネルギー（エネルギー）。点数は DeliveryLooseCargo.BasePoints で決まります。"
+
 #. Key:	FlightControlParams:MaxAngularAccel
 #. SourceLocation:	Meta-data for key ToolTip of member MaxAngularAccel in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
 #: Meta-data for key ToolTip of member MaxAngularAccel in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -1578,29 +1599,29 @@ msgstr "横軸は深さ（引力範囲の端が 0、道の表面が 1）、縦�
 #. SourceLocation:	Meta-data for key ToolTip of member RateBurn in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 #: Meta-data for key ToolTip of member RateBurn in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 msgctxt "UObjectToolTips,SKKBScoreParams:RateBurn"
-msgid "Flight rate at the burn tier, points/s (also energy points/s when not burning)."
-msgstr "バーン速度帯での飛行による獲得量（点/秒）。アフターバーナーを使用していない間は、同じ値をエネルギー獲得量（エネルギー/秒）にも使います。"
+msgid "Flight rate at the burn tier, points/s."
+msgstr "バーン速度帯での飛行による獲得量（点/秒）。"
 
 #. Key:	SKKBScoreParams:RateHigh
 #. SourceLocation:	Meta-data for key ToolTip of member RateHigh in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 #: Meta-data for key ToolTip of member RateHigh in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 msgctxt "UObjectToolTips,SKKBScoreParams:RateHigh"
-msgid "Flight rate at the high tier, points/s (also energy points/s when not burning)."
-msgstr "高速時の飛行レート（点/秒）。アフターバーナーを使用していない間は、同じ値をエネルギー獲得量（エネルギー/秒）にも使います。"
+msgid "Flight rate at the high tier, points/s."
+msgstr "高速時の飛行レート（点/秒）。"
 
 #. Key:	SKKBScoreParams:RateMid
 #. SourceLocation:	Meta-data for key ToolTip of member RateMid in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 #: Meta-data for key ToolTip of member RateMid in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 msgctxt "UObjectToolTips,SKKBScoreParams:RateMid"
-msgid "Flight rate at the mid tier, points/s (also energy points/s when not burning)."
-msgstr "中速時の飛行レート（点/秒）。アフターバーナーを使用していない間は、同じ値をエネルギー獲得量（エネルギー/秒）にも使います。"
+msgid "Flight rate at the mid tier, points/s."
+msgstr "中速時の飛行レート（点/秒）。"
 
 #. Key:	SKKBScoreParams:RateMove
 #. SourceLocation:	Meta-data for key ToolTip of member RateMove in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 #: Meta-data for key ToolTip of member RateMove in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 msgctxt "UObjectToolTips,SKKBScoreParams:RateMove"
-msgid "Flight rate at the move tier, points/s (also energy points/s when not burning)."
-msgstr "移動時の飛行レート（点/秒）。アフターバーナーを使用していない間は、同じ値をエネルギー獲得量（エネルギー/秒）にも使います。"
+msgid "Flight rate at the move tier, points/s."
+msgstr "移動時の飛行レート（点/秒）。"
 
 #. Key:	SKKBExpressway:SetShowGravityRange
 #. SourceLocation:	Meta-data for key ToolTip of member SetShowGravityRange in SKKBExpressway (type: Function, owner: SetShowGravityRange)

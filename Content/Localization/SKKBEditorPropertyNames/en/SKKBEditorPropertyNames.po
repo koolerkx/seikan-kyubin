@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SKKBEditorPropertyNames\n"
-"POT-Creation-Date: 2026-12-18 16:52\n"
-"PO-Revision-Date: 2026-12-18 16:52\n"
+"POT-Creation-Date: 2026-12-18 17:11\n"
+"PO-Revision-Date: 2026-12-18 17:11\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -425,6 +425,13 @@ msgstr "Camera Speed Tilt Deg"
 msgctxt "UObjectDisplayNames,FlightControlParams:CameraTiltInterpSpeed"
 msgid "Camera Tilt Interp Speed"
 msgstr "Camera Tilt Interp Speed"
+
+#. Key:	SKKBScoreParams:CargoPickupEnergy
+#. SourceLocation:	Meta-data for key DisplayName of member CargoPickupEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member CargoPickupEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:CargoPickupEnergy"
+msgid "Cargo Pickup Energy"
+msgstr "Cargo Pickup Energy"
 
 #. Key:	SKKBExpresswayTuning:CenteringLeadS
 #. SourceLocation:	Meta-data for key DisplayName of member CenteringLeadS in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
@@ -1273,6 +1280,13 @@ msgctxt "UObjectDisplayNames,FlightControlParams"
 msgid "Flight Control Params"
 msgstr "Flight Control Params"
 
+#. Key:	SKKBScoreParams:FlightEnergyPerSecond
+#. SourceLocation:	Meta-data for key DisplayName of member FlightEnergyPerSecond in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member FlightEnergyPerSecond in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:FlightEnergyPerSecond"
+msgid "Flight Energy Per Second"
+msgstr "Flight Energy Per Second"
+
 #. Key:	SKKBExpresswayTuning:FlowAccelMs2
 #. SourceLocation:	Meta-data for key DisplayName of member FlowAccelMs2 in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
 #: Meta-data for key DisplayName of member FlowAccelMs2 in SKKBExpresswayTuning (type: FloatProperty, owner: SKKBExpresswayTuning)
@@ -1489,6 +1503,13 @@ msgstr "Landed Max Angular Speed"
 msgctxt "UObjectDisplayNames,FlightBodyParams:LandedMaxSpeed"
 msgid "Landed Max Speed"
 msgstr "Landed Max Speed"
+
+#. Key:	SKKBScoreParams:LooseCargoDeliveryEnergy
+#. SourceLocation:	Meta-data for key DisplayName of member LooseCargoDeliveryEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member LooseCargoDeliveryEnergy in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:LooseCargoDeliveryEnergy"
+msgid "Loose Cargo Delivery Energy"
+msgstr "Loose Cargo Delivery Energy"
 
 #. Key:	FlightControlParams:MaxAngularAccel
 #. SourceLocation:	Meta-data for key DisplayName of member MaxAngularAccel in FlightControlParams (type: FloatProperty, owner: FlightControlParams)

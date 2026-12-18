@@ -46,6 +46,8 @@ struct FScoreStepInput
 	float TurnRateRatio = 0.f;
 	TArrayView<const FScoreDelivery> Deliveries;
 	bool bPlanetHit = false;
+	/** Cargo picked up this step; each gives CargoPickupEnergy and nothing else. */
+	int32 CargoPickups = 0;
 	TArrayView<const FScoreBody> Bodies;
 	/** Bodies touched this step. */
 	TArrayView<const int32> LatchBodyIds;
@@ -170,10 +172,11 @@ namespace ScoreCombo
 	/** HUD text for one event kind; burning only changes a near miss. */
 	SEIKANKYUBIN_API FString LabelFor(ESKKBScoreEventKind Kind, bool bBurning);
 
-	/** The one place an event changes the state and appends to the frame. */
+	/** The one place an event changes the state and appends to the frame. The energy gain is Base unless EnergyGain is set. */
 	SEIKANKYUBIN_API void ApplyEvent(FScoreComboState& State, FScoreFrame& Frame,
 		ESKKBScoreEventKind Kind, const FString& Label, float Base,
-		const FSKKBScoreEventParams& EventParams, int32 Chain, const FSKKBScoreParams& Params);
+		const FSKKBScoreEventParams& EventParams, int32 Chain, const FSKKBScoreParams& Params,
+		TOptional<float> EnergyGain = TOptional<float>());
 
 	/** Geometric near-miss check. Defined in ScoreNearMiss.cpp. */
 	SEIKANKYUBIN_API void DetectNearMiss(FScoreComboState& State, const FScoreStepInput& Input,
