@@ -28,6 +28,40 @@ enum class EDeliverySiteDismissal : uint8
 	Dropped
 };
 
+/** How large a drop-off site is, and whether the planets around it leave room for that. */
+namespace DeliverySiteRadius
+{
+	/** The sideways slack beyond the planet's collision sphere and the ship's collision radius: 0.2 s of cruise at 60 m/s. */
+	inline constexpr float RadialToleranceM = 12.f;
+
+	/** Another planet's capture sphere and the least distance between the two planets' centres over their orbits. */
+	struct FNeighbour
+	{
+		FName PlanetId;
+		float MinCentreDistanceCm;
+		float RadiusCm;
+	};
+
+	struct FDecision
+	{
+		float AppliedRadiusCm = 0.f;
+		/** The enlarged radius a neighbour refused; 0 when none was refused. */
+		float RejectedRadiusCm = 0.f;
+		/** The neighbour behind a refusal, or one whose sphere met the original radius already. */
+		FName ConflictPlanetId;
+		bool bAlreadyOverlapping = false;
+	};
+
+	/**
+	 * The larger of the capture radius plus one ship model diameter, and the planet's collision radius plus the ship's
+	 * collision radius plus RadialToleranceM. A capture radius of 0 or less (a disabled site) is returned unchanged.
+	 */
+	SEIKANKYUBIN_API float EnlargedRadiusCm(float CaptureRadiusCm, float CollisionRadiusCm, float ShipModelRadiusM, float ShipCollisionRadiusM);
+
+	/** EnlargedRadiusCm unless it reaches a neighbour's sphere; then OriginalRadiusCm, which is never made smaller. */
+	SEIKANKYUBIN_API FDecision Decide(float OriginalRadiusCm, float EnlargedRadiusCm, TConstArrayView<FNeighbour> Neighbours);
+}
+
 class ADeliverySite;
 
 /** Fires from Dismiss, before the site's dismissal plays or the site destroys itself. */
@@ -52,8 +86,9 @@ class SEIKANKYUBIN_API ADeliverySite : public AActor
 public:
 	ADeliverySite();
 
+	/** InRadiusCm is the radius the site tests and draws; InOriginalRadiusCm is the planet's capture radius before any enlargement, InRadiusCm when unset. */
 	void Initialize(EDeliverySitePurpose InPurpose, float InRadiusCm, FOrderId InOrderId, const FDeliveryPlaceRef& InPlace,
-		UOrderBoardComponent* InBoard, UDeliveryRouterComponent* InRouter);
+		UOrderBoardComponent* InBoard, UDeliveryRouterComponent* InRouter, TOptional<float> InOriginalRadiusCm = TOptional<float>());
 
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -72,7 +107,9 @@ public:
 	void ForgetShipLocation();
 
 	EDeliverySitePurpose GetPurpose() const { return Purpose; }
+	/** The applied radius: what the hit test and the shell use. */
 	float GetRadiusCm() const { return RadiusCm; }
+	float GetOriginalRadiusCm() const { return OriginalRadiusCm; }
 	FOrderId GetOrderId() const { return OrderId; }
 	const FDeliveryPlaceRef& GetPlace() const { return Place; }
 	UStaticMeshComponent* GetShell() const { return Shell; }
@@ -109,6 +146,10 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Delivery")
 	EDeliverySitePurpose Purpose = EDeliverySitePurpose::Pickup;
 
+	UPROPERTY(VisibleAnywhere, Category = "Delivery")
+	float OriginalRadiusCm = 0.f;
+
+	/** The applied radius. */
 	UPROPERTY(VisibleAnywhere, Category = "Delivery")
 	float RadiusCm = 0.f;
 

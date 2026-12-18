@@ -34,6 +34,46 @@ namespace DeliverySitePrivate
 #endif
 }
 
+float DeliverySiteRadius::EnlargedRadiusCm(const float CaptureRadiusCm, const float CollisionRadiusCm,
+	const float ShipModelRadiusM, const float ShipCollisionRadiusM)
+{
+	if (CaptureRadiusCm <= 0.f)
+	{
+		return CaptureRadiusCm;
+	}
+	const float ShipModelDiameterCm = 2.f * ShipModelRadiusM * 100.f;
+	const float ClearanceCm = (ShipCollisionRadiusM + RadialToleranceM) * 100.f;
+	return FMath::Max(CaptureRadiusCm + ShipModelDiameterCm, CollisionRadiusCm + ClearanceCm);
+}
+
+DeliverySiteRadius::FDecision DeliverySiteRadius::Decide(const float OriginalRadiusCm, const float EnlargedRadiusCm,
+	const TConstArrayView<FNeighbour> Neighbours)
+{
+	FDecision Decision;
+	Decision.AppliedRadiusCm = OriginalRadiusCm;
+	if (EnlargedRadiusCm <= OriginalRadiusCm)
+	{
+		return Decision;
+	}
+	for (const FNeighbour& Neighbour : Neighbours)
+	{
+		if (OriginalRadiusCm + Neighbour.RadiusCm > Neighbour.MinCentreDistanceCm)
+		{
+			Decision.ConflictPlanetId = Neighbour.PlanetId;
+			Decision.bAlreadyOverlapping = true;
+			return Decision;
+		}
+		if (EnlargedRadiusCm + Neighbour.RadiusCm > Neighbour.MinCentreDistanceCm)
+		{
+			Decision.RejectedRadiusCm = EnlargedRadiusCm;
+			Decision.ConflictPlanetId = Neighbour.PlanetId;
+			return Decision;
+		}
+	}
+	Decision.AppliedRadiusCm = EnlargedRadiusCm;
+	return Decision;
+}
+
 ADeliverySite::ADeliverySite()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -50,10 +90,12 @@ ADeliverySite::ADeliverySite()
 }
 
 void ADeliverySite::Initialize(EDeliverySitePurpose InPurpose, float InRadiusCm, FOrderId InOrderId,
-	const FDeliveryPlaceRef& InPlace, UOrderBoardComponent* InBoard, UDeliveryRouterComponent* InRouter)
+	const FDeliveryPlaceRef& InPlace, UOrderBoardComponent* InBoard, UDeliveryRouterComponent* InRouter,
+	const TOptional<float> InOriginalRadiusCm)
 {
 	Purpose = InPurpose;
 	RadiusCm = InRadiusCm;
+	OriginalRadiusCm = InOriginalRadiusCm.Get(InRadiusCm);
 	OrderId = InOrderId;
 	Place = InPlace;
 	Board = InBoard;

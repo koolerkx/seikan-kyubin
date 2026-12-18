@@ -6,6 +6,7 @@
 #include "Delivery/World/DeliverySite.h"
 #include "SpecialCargoRunComponent.generated.h"
 
+class APlanet;
 class ASKKBShipPawn;
 class UDeliveryEventsComponent;
 class UDeliveryOrder;
@@ -41,6 +42,8 @@ private:
 	void HandleFact(const FDeliveryFact& Fact);
 	void BindToShip(ASKKBShipPawn* Ship);
 	void SpawnSite(EDeliverySitePurpose Purpose, FOrderId OrderId, const FDeliveryPlaceRef& Place);
+	/** The planet's capture radius enlarged for a drop-off, or the capture radius where a neighbour's sphere is in the way. */
+	float ChooseDropoffRadiusCm(const APlanet& Planet) const;
 	/** Spawns the pickup site of every offered order that has none, unless an order is carried. */
 	void ShowPickupSites();
 	/** Lets the order's site play its dismissal and forgets it; the site destroys itself. */

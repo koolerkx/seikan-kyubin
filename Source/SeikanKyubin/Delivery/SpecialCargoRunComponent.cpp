@@ -6,7 +6,9 @@
 #include "Delivery/Round/DeliveryRouterComponent.h"
 #include "Delivery/Round/DeliveryTags.h"
 #include "Delivery/Round/OrderBoardComponent.h"
+#include "EngineUtils.h"
 #include "Ship/SKKBShipPawn.h"
+#include "Ship/SKKBShipTuning.h"
 #include "Stellar/Planet.h"
 #include "Stellar/StellarSystemActor.h"
 
@@ -169,10 +171,47 @@ void USpecialCargoRunComponent::SpawnSite(EDeliverySitePurpose Purpose, FOrderId
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ADeliverySite* Site = GetWorld()->SpawnActor<ADeliverySite>(ADeliverySite::StaticClass(),
 		FTransform(Planet->GetActorLocation()), Params);
-	Site->Initialize(Purpose, Planet->GetCaptureRadius(), OrderId, Place, Board, Router);
+	const float OriginalRadiusCm = Planet->GetCaptureRadius();
+	const float RadiusCm = Purpose == EDeliverySitePurpose::Dropoff ? ChooseDropoffRadiusCm(*Planet) : OriginalRadiusCm;
+	Site->Initialize(Purpose, RadiusCm, OrderId, Place, Board, Router, OriginalRadiusCm);
 	Site->AttachToActor(Planet, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	Site->Appear(Planet->GetBodyRadiusCm());
 	Sites.Add(Site);
+}
+
+float USpecialCargoRunComponent::ChooseDropoffRadiusCm(const APlanet& Planet) const
+{
+	const float CaptureRadiusCm = Planet.GetCaptureRadius();
+	const ASKKBShipPawn* Ship = BoundShip.Get();
+	const USKKBShipTuning* ShipNumbers = Ship ? Ship->GetShipNumbers() : GetDefault<USKKBShipTuning>();
+	const float EnlargedRadiusCm = DeliverySiteRadius::EnlargedRadiusCm(
+		CaptureRadiusCm, Planet.GetCollisionRadiusCm(), ShipNumbers->ModelRadiusM, ShipNumbers->CollisionRadiusM);
+	if (EnlargedRadiusCm <= CaptureRadiusCm)
+	{
+		return CaptureRadiusCm;
+	}
+
+	TArray<DeliverySiteRadius::FNeighbour> Neighbours;
+	for (TActorIterator<APlanet> It(GetWorld()); It; ++It)
+	{
+		const APlanet* Other = *It;
+		if (Other != &Planet && Other->CanCapture())
+		{
+			Neighbours.Add({ Other->PlanetId, static_cast<float>(Planet.GetMinimumCentreDistanceCm(*Other)), Other->GetCaptureRadius() });
+		}
+	}
+	const DeliverySiteRadius::FDecision Decision = DeliverySiteRadius::Decide(CaptureRadiusCm, EnlargedRadiusCm, Neighbours);
+	if (Decision.bAlreadyOverlapping)
+	{
+		UE_LOG(LogSpecialCargo, Log, TEXT("Delivery site of %s keeps radius %.0f cm: it already overlaps the capture sphere of %s"),
+			*Planet.PlanetId.ToString(), CaptureRadiusCm, *Decision.ConflictPlanetId.ToString());
+	}
+	else if (Decision.RejectedRadiusCm > 0.f)
+	{
+		UE_LOG(LogSpecialCargo, Log, TEXT("Delivery site of %s keeps radius %.0f cm: the enlarged %.0f cm would overlap %s"),
+			*Planet.PlanetId.ToString(), CaptureRadiusCm, Decision.RejectedRadiusCm, *Decision.ConflictPlanetId.ToString());
+	}
+	return Decision.AppliedRadiusCm;
 }
 
 void USpecialCargoRunComponent::ShowPickupSites()

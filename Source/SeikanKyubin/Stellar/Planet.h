@@ -97,6 +97,13 @@ public:
 
 	bool CanCapture() const { return GetCaptureRadius() > 0.f; }
 
+	/**
+	 * The least distance between this planet's centre and Other's over their orbit paths, whatever their phase now.
+	 * Planets on one orbit keep their phase gap when they move at one speed and meet otherwise (0). The current distance
+	 * when either has no orbit.
+	 */
+	double GetMinimumCentreDistanceCm(const APlanet& Other) const;
+
 	/** The target that counts the cargo delivered to this planet; its OnCargoReceived plays the impulse. */
 	UCargoReceiverComponent* GetCargoReceiver() const { return CargoReceiver; }
 

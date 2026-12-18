@@ -12,6 +12,7 @@
 #include "Stellar/Star.h"
 #include "Stellar/StellarCollision.h"
 #include "Stellar/StellarOrbitActor.h"
+#include "Stellar/StellarOrbitDistance.h"
 #include "Stellar/StellarOrbitMath.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
@@ -185,6 +186,27 @@ FPlanetCaptureTuning APlanet::GetCaptureTuning() const
 float APlanet::GetCaptureRadius() const
 {
 	return GetBodyRadiusCm() * GetCaptureTuning().CaptureRadiusScale;
+}
+
+double APlanet::GetMinimumCentreDistanceCm(const APlanet& Other) const
+{
+	if (!Orbit || !Other.Orbit)
+	{
+		return FVector::Dist(GetActorLocation(), Other.GetActorLocation());
+	}
+	const auto CurveOf = [](const AStellarOrbitActor& Path) -> FOrbitCurve
+	{
+		return { Path.GetActorTransform(), Path.SemiMajorAxis, Path.SemiMinorAxis };
+	};
+	if (Orbit != Other.Orbit)
+	{
+		return StellarOrbitDistance::MinimumDistance(CurveOf(*Orbit), CurveOf(*Other.Orbit)).MinDistanceCm;
+	}
+	if (!FMath::IsNearlyEqual(OrbitalSpeedDegS * TimeScale, Other.OrbitalSpeedDegS * Other.TimeScale))
+	{
+		return 0.0;
+	}
+	return StellarOrbitDistance::MinimumDistanceAtPhaseGap(CurveOf(*Orbit), Other.InitialPhaseDeg - InitialPhaseDeg);
 }
 
 void APlanet::ApplyCaptureSphereVisibility()
