@@ -11,6 +11,7 @@ class UImage;
 class USizeBox;
 class USKKBBox;
 class UTextBlock;
+struct FSKKBSpeedMeterMotionParams;
 
 /**
  * The COMBO row: pool x mult, the timer bar, up to three event rows and the settle ghost. The HUD calls ApplyFrame
@@ -42,6 +43,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Combo|Timer", meta=(ClampMin="0"))
 	float DelayedRiseSeconds = 0.2f;
 
+	/** Seconds the rainbow takes to cover the yellow fill when an expressway ride starts to protect the combo, and to leave it after. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Combo|Timer", meta=(ClampMin="0"))
+	float ProtectedFadeSeconds = 0.3f;
+
+	/** The protected fill flows as the speed meter's rainbow does. */
+	void SetRainbowFrom(const FSKKBSpeedMeterMotionParams& SpeedMeterMotion);
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Combo|Colour")
 	FLinearColor MultAtCapColor = FLinearColor::FromSRGBColor(FColor(0xF0, 0x56, 0x9F));
 
@@ -72,6 +80,10 @@ protected:
 	/** Clips the yellow image to the delayed value's share of the track; it draws over the pink one. */
 	UPROPERTY(BlueprintReadOnly, Category="Combo", meta=(BindWidget))
 	TObjectPtr<USizeBox> Clip_Fill;
+
+	/** Over the yellow image inside Clip_Fill; its opacity is the protected share. */
+	UPROPERTY(BlueprintReadOnly, Category="Combo", meta=(BindWidget))
+	TObjectPtr<UImage> Img_FillRainbow;
 
 	/** Holds Txt_Pool and Txt_Mult; its box centres the row. */
 	UPROPERTY(BlueprintReadOnly, Category="Combo", meta=(BindWidget))
@@ -113,6 +125,8 @@ private:
 	TOptional<FVector2D> GhostTargetAbsolute;
 	TArray<TObjectPtr<UTextBlock>> EventRows;
 
+	/** 0 the yellow fill, 1 the rainbow. */
+	float ProtectedShare = 0.f;
 	FLinearColor RowColor = FLinearColor::White;
 	bool bRuntimeLayoutReady = false;
 };

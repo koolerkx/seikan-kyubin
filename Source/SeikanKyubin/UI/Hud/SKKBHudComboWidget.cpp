@@ -6,9 +6,11 @@
 #include "Components/TextBlock.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Rendering/SlateRenderer.h"
 #include "UI/Box/SKKBBox.h"
 #include "UI/Hud/SKKBHudFormat.h"
+#include "UI/Hud/SKKBSpeedMeterMotion.h"
 #include "UI/Palette/ThemePaletteLibrary.h"
 #include "UI/Plate/SKKBPlateStyle.h"
 
@@ -58,7 +60,18 @@ void USKKBHudComboWidget::PrepareRuntimeLayout()
 	}
 	Txt_Mult->SetRenderTransformPivot(FVector2D(0.5, 0.5));
 	Txt_Ghost->SetColorAndOpacity(FSlateColor(RowColor));
+	Img_FillRainbow->SetRenderOpacity(0.f);
 	bRuntimeLayoutReady = true;
+}
+
+void USKKBHudComboWidget::SetRainbowFrom(const FSKKBSpeedMeterMotionParams& SpeedMeterMotion)
+{
+	if (UMaterialInstanceDynamic* Rainbow = Img_FillRainbow->GetDynamicMaterial())
+	{
+		Rainbow->SetScalarParameterValue(TEXT("RainbowScrollSpeed"), SpeedMeterMotion.RainbowScrollSpeed);
+		Rainbow->SetScalarParameterValue(TEXT("RainbowRepeat"), SpeedMeterMotion.RainbowRepeat);
+		Rainbow->SetScalarParameterValue(TEXT("RainbowSaturation"), SpeedMeterMotion.RainbowSaturation);
+	}
 }
 
 TArray<FName> USKKBHudComboWidget::GetThemeTokenOptions() const
@@ -118,6 +131,8 @@ void USKKBHudComboWidget::ApplyRow(const FSKKBHudComboFrame& Frame, bool bShown,
 void USKKBHudComboWidget::HideTimer()
 {
 	TimerBar.Reset();
+	ProtectedShare = 0.f;
+	Img_FillRainbow->SetRenderOpacity(0.f);
 	Clip_True->SetVisibility(ESlateVisibility::Collapsed);
 	Clip_Fill->SetVisibility(ESlateVisibility::Collapsed);
 }
@@ -137,6 +152,12 @@ void USKKBHudComboWidget::ApplyTimer(const FSKKBHudComboFrame& Frame, float Delt
 	const bool bTrueAhead = TimerBar.GetTrue() > TimerBar.GetDelayed();
 	ShowFill(*Clip_True, bTrueAhead ? TimerBar.GetTrue() : 0.f);
 	ShowFill(*Clip_Fill, TimerBar.GetDelayed());
+
+	const float ProtectedGoal = Frame.bProtected ? 1.f : 0.f;
+	ProtectedShare = ProtectedFadeSeconds > 0.f
+		? FMath::FInterpConstantTo(ProtectedShare, ProtectedGoal, DeltaSeconds, 1.f / ProtectedFadeSeconds)
+		: ProtectedGoal;
+	Img_FillRainbow->SetRenderOpacity(ProtectedShare);
 }
 
 void USKKBHudComboWidget::ApplyEvents()
