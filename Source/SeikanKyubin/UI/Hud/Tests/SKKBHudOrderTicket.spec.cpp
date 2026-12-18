@@ -93,6 +93,10 @@ void FSKKBHudOrderTicketSpec::Define()
 		TestEqual(TEXT("half the time"), Ticket->Txt_Sum->GetText().ToString(), FString(TEXT("+1,400")));
 		Ticket->ApplyFrame(FSKKBHudOrderFrame(), 0.25f);
 		TestEqual(TEXT("counted up"), Ticket->Txt_Sum->GetText().ToString(), FString(TEXT("+1,600")));
+		TestEqual(TEXT("still pending"), Ticket->PendingScore(), 1600.0);
+		Ticket->ApplyFrame({}, static_cast<float>(Line.TransferEnd + 0.15 - Ticket->ClockS));
+		TestEqual(TEXT("released during fade"), Ticket->PendingScore(), 0.0);
+		TestEqual(TEXT("half faded"), Ticket->Txt_Sum->GetRenderOpacity(), 0.5f, 1e-4f);
 	});
 
 	It("shows each outcome in the sticker's text and band and in the status segment's colour, with one status text", [this]()
@@ -187,6 +191,7 @@ void FSKKBHudOrderTicketSpec::Define()
 		TestTrue(TEXT("A's sequence still plays"), SKKBHudOrderMotion::IsDeliveryPlaying(Ticket->ClockS, Ticket->Events, Ticket->Tuning));
 		TestTrue(TEXT("A's delivery time kept"), Ticket->Events.DeliverAt == FirstDeliverAt);
 		TestEqual(TEXT("A's sum kept"), Ticket->Events.Sum, 100.0, 1e-9);
+		TestEqual(TEXT("both withheld"), Ticket->PendingScore(), 300.0);
 		TestEqual(TEXT("A's cargo still shown"), Ticket->Content.CargoName.ToString(), FString(TEXT("A")));
 
 		const double SequenceEndS = SKKBHudOrderMotion::Timeline(Ticket->Events, Ticket->Tuning).End;
@@ -198,8 +203,11 @@ void FSKKBHudOrderTicketSpec::Define()
 		TestTrue(TEXT("B picks up after A's end"), Ticket->Events.PickupAt.IsSet() && *Ticket->Events.PickupAt >= SequenceEndS);
 		TestTrue(TEXT("B delivers"), Ticket->Events.DeliverAt.IsSet());
 		TestEqual(TEXT("B's sum"), Ticket->Events.Sum, 200.0, 1e-9);
+		TestEqual(TEXT("only B pending"), Ticket->PendingScore(), 200.0);
 		TestEqual(TEXT("B's sticker"), Ticket->Txt_Done->GetText().ToString(), Ticket->FailedStickerText.ToString());
 		TestEqual(TEXT("B's cargo shown"), Ticket->Content.CargoName.ToString(), FString(TEXT("B")));
+		Ticket->ResetTransfer();
+		TestEqual(TEXT("reset clears pending"), Ticket->PendingScore(), 0.0);
 	});
 #endif
 }

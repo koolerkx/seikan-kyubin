@@ -70,6 +70,7 @@ public:
 	FSKKBHudOrderFrame Update(const UWorld* World, const UDeliveryOrder* Carried, TConstArrayView<TObjectPtr<UDeliveryOrder>> BoardOrders, const FSKKBScoreDrain& Drain);
 
 	bool IsTracking() const { return Tracked.IsValid(); }
+	double PendingScore() const { return Seen ? Seen->Sum : 0.0; }
 
 private:
 	FSKKBHudOrderContent ReadContent(const UWorld* World, const UDeliveryOrder& Order);

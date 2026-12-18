@@ -9,9 +9,9 @@ flat 500/s while that flight income is paid (5 m/s or more), less the afterburne
 else (no score, pool, multiplier, chain or window refresh). Near misses (1,000, or
 1,500 while the afterburner is lit, passing within 3 m of a body at 30 m/s or more), sharp turns (200 for 30 degrees at
 75 % of the reachable turn rate, 0.6 s cooldown), drifts (500, 1,000 and 3,000, each paid once when the drift charge
-reaches its level) and deliveries (1,000 per loose cargo; 30,000 times the cargo factor and the outcome scale per special
-order) add their base to the pool, the energy and the multiplier (1.00 to 5.00; steps of 0.25, 0.10 for a sharp turn, 1.5
-for a special order), except that a loose cargo adds 2,000 energy for its 1,000 pool, and open or refresh a 3 s combo window; when the window runs out, a planet is newly hit, or the
+reaches its level) and loose cargo (1,000 each) add their base to the pool and energy, except that a loose cargo gives
+2,000 energy. They raise the multiplier (1.00 to 5.00, steps of 0.25 or 0.10 for a sharp turn) and open or refresh
+a 3 s combo window. When the window runs out, a planet is newly hit, or the
 match ends, the pool is paid out as `floor(pool x mult)` into the total, the pool empties and the multiplier returns
 to 1. A combo open when an expressway ride starts is protected while riding: the countdown stands still and the exit
 gives a full 3 s. A round starts with a third of the energy cap, and the afterburner needs a new key press after the
@@ -37,7 +37,7 @@ planets and tagged actors alike, are rescanned once a second.
 
 Two rules are knobs, deliberately numbers rather than code:
 
-- **The per-event rows.** `NearMiss`, `SharpTurn`, `DeliveryLooseCargo` and `DeliverySpecialOrder` each carry
+- **The per-event rows.** `NearMiss`, `SharpTurn` and `DeliveryLooseCargo` each carry
   `BasePoints`, `MultStep` and `bRefreshesWindow`; drifts have `DriftLevelPoints` and `DriftMultStep`. Turning `SharpTurn.bRefreshesWindow` off, for example, makes a held turn stop renewing the
   combo (the design's first feel experiment).
 - **`InterruptPayoutRatio`.** The share of the pool an interrupt settle pays, 1.0 by default. Lowering it makes a
@@ -52,8 +52,9 @@ leader before it becomes the shipped value. Only one spec pins the C++ defaults;
 Call `NotifyDelivery()` on the component — the Blueprint node is **Notify Delivery**. It only counts; the delivery is
 applied at the next step as one loose cargo, where each pays `DeliveryLooseCargo.BasePoints` (1,000), adds its
 `MultStep` and refreshes the window. A special order arrives as a `FDeliveryFact` and pays
-`DeliverySpecialOrder.BasePoints` times its cargo factor and its outcome scale (failed 0.75 wins over perfect 2). The
-chain count only numbers the events; it resets when the combo settles or the score resets.
+`DeliverySpecialOrder.BasePoints` times its cargo factor and its outcome scale (failed 0.75 wins over perfect 2).
+This amount goes directly to the total and energy. Only loose cargo advances the delivery chain.
+An order leaves the combo pool, multiplier, window and best combo unchanged.
 
 ```cpp
 if (USKKBScoreComponent* Score = Ship->GetScoreComponent())
@@ -121,6 +122,10 @@ first settle or reset (so a lagging HUD stays coherent). `TakeNotices` has one c
 steal notices; scoring never depends on the HUD. The queue starts with one reset notice, with no `OnScoreReset`
 broadcast, so the HUD takes the real values (the energy bar among them) on its first gather instead of its own
 defaults.
+
+The HUD routes `OrderSettlement` to the ticket and `Settle` to the combo. SCORE subtracts each outstanding
+transfer from the gameplay total until its own arrival. Flight points remain visible during both animations.
+Each flying amount fades for 300 ms at the right edge of SCORE as the total starts counting up.
 
 A combo that opens while a settle's ghost is on screen scores as usual but does not show. `FHudComboState` and
 `UHudComboWidget` hide its row and timer until the ghost lands, then show its current values with no count-up, and

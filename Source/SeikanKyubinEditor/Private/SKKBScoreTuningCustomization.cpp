@@ -2,6 +2,7 @@
 
 #include "DetailCategoryBuilder.h"
 #include "DetailLayoutBuilder.h"
+#include "IDetailPropertyRow.h"
 #include "PropertyHandle.h"
 #include "Score/ScoreComboParams.h"
 #include "Score/SKKBScoreTuning.h"
@@ -90,6 +91,16 @@ void FSKKBScoreTuningCustomization::CustomizeDetails(IDetailLayoutBuilder& Detai
 				TEXT("Score tuning layout: Score.%s has no property handle; its row is missing."),
 				*PropertyIt->GetName());
 			continue;
+		}
+		// Preserve the serialized property path while exposing only the independent order payout.
+		if (PropertyIt->GetFName() == GET_MEMBER_NAME_CHECKED(FSKKBScoreParams, DeliverySpecialOrder))
+		{
+			const auto Base = ChildHandle->GetChildHandle(GET_MEMBER_NAME_CHECKED(FSKKBScoreEventParams, BasePoints));
+			if (Base.IsValid() && Base->IsValidHandle())
+			{
+				(*Category)->AddProperty(Base).DisplayName(ChildHandle->GetPropertyDisplayName());
+				continue;
+			}
 		}
 		AddSKKBScoreFieldRow(**Category, ChildHandle);
 	}

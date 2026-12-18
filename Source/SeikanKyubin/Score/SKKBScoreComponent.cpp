@@ -240,7 +240,7 @@ FSKKBScoreDrain USKKBScoreComponent::TakeNotices()
 	bool bFoundBoundary = false;
 	for (int32 Index = 0; Index < Notices.Num(); ++Index)
 	{
-		if (Notices[Index].Type != FSKKBScoreNotice::EType::Event)
+		if (Notices[Index].Type == FSKKBScoreNotice::EType::Settle || Notices[Index].Type == FSKKBScoreNotice::EType::Reset)
 		{
 			Count = Index + 1;
 			Drain.Snapshot = Notices[Index].SnapshotAfter;
@@ -659,7 +659,8 @@ void USKKBScoreComponent::Publish(const TArray<FScoreEvent>& Events, const TArra
 	for (const FScoreEvent& Event : Events)
 	{
 		FSKKBScoreNotice Notice;
-		Notice.Type = FSKKBScoreNotice::EType::Event;
+		Notice.Type = Event.Kind == ESKKBScoreEventKind::Delivery && !Event.bLooseCargo
+			? FSKKBScoreNotice::EType::OrderSettlement : FSKKBScoreNotice::EType::Event;
 		Notice.Event = Event;
 		AddNotice(Notice);
 	}

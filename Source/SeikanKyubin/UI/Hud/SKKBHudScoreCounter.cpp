@@ -38,7 +38,7 @@ FText SKKBHudScore::FormatScore(double Score)
 	return FText::FromString(FString::Printf(TEXT("%06lld"), FMath::RoundToInt64(Score)));
 }
 
-double SKKBHudScore::ShownTarget(double Total, double Shown, bool bGhostFlying)
+double SKKBHudScore::ShownTarget(double Total, double PendingCombo, double PendingOrder)
 {
-	return bGhostFlying && Total > Shown ? Shown : Total;
+	return FMath::Max(0.0, Total - PendingCombo - PendingOrder);
 }

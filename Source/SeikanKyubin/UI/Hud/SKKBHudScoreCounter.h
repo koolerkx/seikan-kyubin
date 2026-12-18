@@ -46,6 +46,6 @@ namespace SKKBHudScore
 	/** A whole number zero-filled to six digits, no separator; more digits print in full. */
 	SEIKANKYUBIN_API FText FormatScore(double Score);
 
-	/** The SCORE target to show: a higher total waits while a combo ghost flies to SCORE; a lower one shows at once. */
-	SEIKANKYUBIN_API double ShownTarget(double Total, double Shown, bool bGhostFlying);
+	/** Only amounts still travelling to SCORE are held back. */
+	SEIKANKYUBIN_API double ShownTarget(double Total, double PendingCombo, double PendingOrder);
 }

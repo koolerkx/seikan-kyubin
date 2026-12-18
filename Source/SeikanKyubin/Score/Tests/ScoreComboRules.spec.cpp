@@ -263,7 +263,9 @@ void FScoreComboRulesSpec::Define()
 				TestEqual(TEXT("event base"), Frame.Events[0].Base, 30000.f, 1e-3f);
 			}
 			TestEqual(TEXT("energy equals the base points"), State.Energy, 30000.0, 1e-9);
-			TestEqual(TEXT("pool equals the base points"), State.Pool, 30000.0, 1e-9);
+			TestEqual(TEXT("independent payout"), State.TotalScore, 30000.0, 1e-9);
+			TestFalse(TEXT("order never opens a combo"), State.bComboActive);
+			TestEqual(TEXT("empty pool"), State.Pool, 0.0, 1e-9);
 		});
 	});
 
@@ -666,7 +668,7 @@ void FScoreComboRulesSpec::Define()
 
 	Describe("special order delivery", [this]()
 	{
-		It("scales the base by cargo type and outcome, and steps the multiplier by 1.5", [this]()
+		It("scales an order without increasing the multiplier", [this]()
 		{
 			FScoreComboState State;
 			FScoreDelivery FailedFrozen;
@@ -684,8 +686,8 @@ void FScoreComboRulesSpec::Define()
 				TestEqual(TEXT("base 30000 x 1.5 x 0.75"), Frame.Events[0].Base, 33750.f, 1e-2f);
 				TestEqual(TEXT("outcome scale"), Frame.Events[0].OutcomeScale, 0.75f, 1e-6f);
 				TestEqual(TEXT("scale 1.5 x 0.75"), Frame.Events[0].Scale, 1.125f, 1e-6f);
-				TestEqual(TEXT("multiplier steps by 1.5"), Frame.Events[0].MultAfter, 2.5f, 1e-6f);
-				TestEqual(TEXT("multiplier gain"), Frame.Events[0].MultGain, 1.5f, 1e-6f);
+				TestEqual(TEXT("unchanged multiplier"), Frame.Events[0].MultAfter, 1.f, 1e-6f);
+				TestEqual(TEXT("no multiplier gain"), Frame.Events[0].MultGain, 0.f, 1e-6f);
 				TestFalse(TEXT("not loose cargo"), Frame.Events[0].bLooseCargo);
 				TestEqualSensitive(TEXT("label names the cargo"), Frame.Events[0].Label, FString(TEXT("納品：冷凍便")));
 			}
@@ -735,7 +737,7 @@ void FScoreComboRulesSpec::Define()
 			}
 		});
 
-		It("six loose cargo and a perfect frozen order in one chain pay 384,000 in any order", [this]()
+		It("pays a perfect order independently of six loose cargo in either order", [this]()
 		{
 			FScoreDelivery PerfectFrozen;
 			PerfectFrozen.bLooseCargo = false;
@@ -758,17 +760,20 @@ void FScoreComboRulesSpec::Define()
 				FScoreStepInput Input = MakeInput();
 				Input.Deliveries = *Deliveries;
 				ScoreCombo::Step(State, Input, 1.f / 60.f, P);
-				TestEqual(TEXT("pool 6,000 + 90,000"), State.Pool, 96000.0, 1e-3);
-				TestEqual(TEXT("mult 1 + 6 x 0.25 + 1.5 = 4"), State.Mult, 4.f, 1e-6f);
+				TestEqual(TEXT("loose pool"), State.Pool, 6000.0, 1e-3);
+				TestEqual(TEXT("loose multiplier"), State.Mult, 2.5f, 1e-6f);
+				TestEqual(TEXT("loose chain"), State.ChainCount, 6);
+				TestEqual(TEXT("order paid immediately"), State.TotalScore, 90000.0, 1e-3);
 				const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
 				if (TestTrue(TEXT("settled"), Settled.IsSet()))
 				{
-					TestEqual(TEXT("96,000 x 4"), Settled->Score, 384000.0, 1e-3);
+					TestEqual(TEXT("combo only"), Settled->Score, 15000.0, 1e-3);
+					TestEqual(TEXT("combined total"), State.TotalScore, 105000.0, 1e-3);
 				}
 			}
 		});
 
-		It("splitting the same deliveries into two chains pays less", [this]()
+		It("does not refresh a running combo or expose an order to interruption", [this]()
 		{
 			FScoreDelivery PerfectOrder;
 			PerfectOrder.bLooseCargo = false;
@@ -776,24 +781,18 @@ void FScoreComboRulesSpec::Define()
 			PerfectOrder.Outcome = EDeliveryOutcome::Perfect;
 
 			FScoreComboState State;
-			double Total = 0.0;
+			FScoreStepInput LooseInput = MakeInput();
+			LooseInput.Deliveries = OneDelivery;
+			ScoreCombo::Step(State, LooseInput, 0.01f, P);
+			State.ComboTimer = 1.f;
 			const TArray<FScoreDelivery> OrderOnly = { PerfectOrder };
 			FScoreStepInput OrderInput = MakeInput();
 			OrderInput.Deliveries = OrderOnly;
 			ScoreCombo::Step(State, OrderInput, 1.f / 60.f, P);
-			Total += ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P)->Score;
-
-			TArray<FScoreDelivery> SixLoose;
-			for (int32 Index = 0; Index < 6; ++Index)
-			{
-				SixLoose.Add(FScoreDelivery());
-			}
-			FScoreStepInput LooseInput = MakeInput();
-			LooseInput.Deliveries = SixLoose;
-			ScoreCombo::Step(State, LooseInput, 1.f / 60.f, P);
-			Total += ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P)->Score;
-
-			TestEqual(TEXT("90,000 x 2.5 + 6,000 x 2.5"), Total, 240000.0, 1e-3);
+			TestEqual(TEXT("timer runs normally"), State.ComboTimer, 1.f - 1.f / 60.f, 1e-5f);
+			P.InterruptPayoutRatio = 0.f;
+			ScoreCombo::Settle(State, ESKKBSettleKind::Interrupt, P);
+			TestEqual(TEXT("order survives"), State.TotalScore, 90000.0, 1e-3);
 		});
 
 		It("ten loose cargo in one chain pay 35,000", [this]()

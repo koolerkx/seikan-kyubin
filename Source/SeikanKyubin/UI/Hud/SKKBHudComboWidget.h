@@ -62,6 +62,7 @@ public:
 
 	/** A settle ghost is up and has not reached SCORE yet. */
 	bool IsGhostFlying() const { return Combo.bGhost && Combo.GhostFly() < 1.f; }
+	double PendingScore() const { return IsGhostFlying() ? Combo.GhostCount.To : 0.0; }
 
 	/** True on the ApplyFrame in which the settle ghost reaches SCORE. */
 	bool HasSettleGhostJustLanded() const { return Combo.HasSettleGhostJustLanded(); }

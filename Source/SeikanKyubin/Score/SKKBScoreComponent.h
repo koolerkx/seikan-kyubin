@@ -105,6 +105,7 @@ struct FSKKBScoreNotice
 	enum class EType : uint8
 	{
 		Event,
+		OrderSettlement,
 		Settle,
 		Reset
 	};

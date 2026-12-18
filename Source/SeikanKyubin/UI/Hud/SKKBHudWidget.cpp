@@ -290,9 +290,22 @@ void USKKBHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 				SKKBHudSfx::Play(this, EHudSound::SettleGhostLand);
 			}
 		}
-		const bool bGhostFlying = Combo && Combo->IsGhostFlying();
-		ScoreViewModel->SetScore(SKKBHudScore::ShownTarget(LastScoreDrain.Snapshot.TotalScore, ScoreViewModel->GetScore(), bGhostFlying));
+		if (OrderTicket)
+		{
+			if (LastScoreDrain.Notices.ContainsByPredicate([](const FSKKBScoreNotice& Notice)
+				{ return Notice.Type == FSKKBScoreNotice::EType::Reset; }))
+			{
+				OrderTracker = {};
+				OrderTicket->ResetTransfer();
+			}
+			if (Score)
+			{
+				OrderTicket->SetScoreAnchor(Score->GetValueRightAnchorAbsolute());
+			}
+		}
 		FeedCarriedOrder(Carried, InDeltaTime);
+		ScoreViewModel->SetScore(SKKBHudScore::ShownTarget(LastScoreDrain.Snapshot.TotalScore,
+			Combo ? Combo->PendingScore() : 0.0, OrderTicket ? OrderTracker.PendingScore() + OrderTicket->PendingScore() : 0.0));
 	}
 }
 

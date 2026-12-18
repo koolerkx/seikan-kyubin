@@ -156,6 +156,8 @@ struct SEIKANKYUBIN_API FSKKBHudOrderMotionFrame
 	/** The calc line sits where the sum starts, turned with it. */
 	float CalcOpacity = 0.f;
 	bool bSumVisible = false;
+	float SumOpacity = 1.f;
+	float TransferProgress = 0.f;
 	/** From the bottom-left corner of the card. */
 	FVector2D SumPosition = FVector2D::ZeroVector;
 	float SumScale = 1.f;
@@ -190,6 +192,7 @@ struct SEIKANKYUBIN_API FSKKBHudOrderTimeline
 
 namespace SKKBHudOrderMotion
 {
+	inline constexpr double FadeSeconds = 0.3;
 	/** The prototype's orderMotion.js `orderFrame` for the orderB design, as a pure function of the clock; no particles. */
 	SEIKANKYUBIN_API FSKKBHudOrderMotionFrame Evaluate(double TimeS, const FSKKBHudOrderEvents& Events,
 		const FSKKBHudOrderTuning& Tuning, const FSKKBHudOrderSumPath& SumPath);

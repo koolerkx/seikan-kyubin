@@ -113,11 +113,14 @@ void FSKKBHudScoreCounterSpec::Define()
 		TestEqual(TEXT("more than six digits in full"), SKKBHudScore::FormatScore(1234567.0).ToString(), FString(TEXT("1234567")));
 	});
 
-	It("holds a higher total while the ghost flies", [this]()
+	It("releases each transfer independently and keeps flight points visible", [this]()
 	{
-		TestEqual(TEXT("held"), SKKBHudScore::ShownTarget(3000.0, 1000.0, true), 1000.0);
-		TestEqual(TEXT("a lower total passes"), SKKBHudScore::ShownTarget(0.0, 1000.0, true), 0.0);
-		TestEqual(TEXT("no ghost"), SKKBHudScore::ShownTarget(3000.0, 1000.0, false), 3000.0);
+		TestEqual(TEXT("both pending"), SKKBHudScore::ShownTarget(105000.0, 15000.0, 90000.0), 0.0);
+		TestEqual(TEXT("flight"), SKKBHudScore::ShownTarget(105050.0, 15000.0, 90000.0), 50.0);
+		TestEqual(TEXT("order first"), SKKBHudScore::ShownTarget(105050.0, 15000.0, 0.0), 90050.0);
+		TestEqual(TEXT("combo first"), SKKBHudScore::ShownTarget(105050.0, 0.0, 90000.0), 15050.0);
+		TestEqual(TEXT("both arrived"), SKKBHudScore::ShownTarget(105050.0, 0.0, 0.0), 105050.0);
+		TestEqual(TEXT("reset"), SKKBHudScore::ShownTarget(0.0, 15000.0, 90000.0), 0.0);
 	});
 }
 

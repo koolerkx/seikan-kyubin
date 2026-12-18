@@ -77,26 +77,33 @@ namespace
 		return 1.f;
 	}
 
-	/** Applies one delivery at the next chain count and returns the event it added. */
+	/** Only loose cargo participates in a combo. */
 	FScoreEvent ApplyDelivery(FScoreComboState& State, FScoreFrame& Frame, const FSKKBScoreParams& Params,
 		const FScoreDelivery& Delivery)
 	{
-		State.ChainCount += 1;
-		const bool bLoose = Delivery.bLooseCargo;
-		const FSKKBScoreEventParams& EventParams = bLoose ? Params.DeliveryLooseCargo : Params.DeliverySpecialOrder;
-		const float OutcomeScale = bLoose ? 1.f : OutcomeScaleOf(Delivery.Outcome, Params);
-		const float Scale = bLoose ? 1.f : Delivery.CargoScale * OutcomeScale;
 		const FString KindLabel = Delivery.KindLabel.IsEmpty()
 			? ScoreCombo::LabelFor(ESKKBScoreEventKind::Delivery, false) : Delivery.KindLabel;
 		const FString Label = Delivery.CargoName.IsEmpty() ? KindLabel : KindLabel + TEXT("：") + Delivery.CargoName;
-		ScoreCombo::ApplyEvent(State, Frame, ESKKBScoreEventKind::Delivery, Label, EventParams.BasePoints * Scale,
-			EventParams, State.ChainCount, Params,
-			bLoose ? TOptional<float>(Params.LooseCargoDeliveryEnergy) : TOptional<float>());
-		FScoreEvent& Event = Frame.Events.Last();
-		Event.OutcomeScale = OutcomeScale;
-		Event.Scale = Scale;
+		if (Delivery.bLooseCargo)
+		{
+			++State.ChainCount;
+			ScoreCombo::ApplyEvent(State, Frame, ESKKBScoreEventKind::Delivery, Label, Params.DeliveryLooseCargo.BasePoints,
+				Params.DeliveryLooseCargo, State.ChainCount, Params, Params.LooseCargoDeliveryEnergy);
+			Frame.Events.Last().bLooseCargo = true;
+			return Frame.Events.Last();
+		}
+
+		FScoreEvent& Event = Frame.Events.AddDefaulted_GetRef();
+		Event.Kind = ESKKBScoreEventKind::Delivery;
+		Event.Label = Label;
+		Event.OutcomeScale = OutcomeScaleOf(Delivery.Outcome, Params);
+		Event.Scale = Delivery.CargoScale * Event.OutcomeScale;
+		Event.Base = Params.DeliverySpecialOrder.BasePoints * Event.Scale;
 		Event.Outcome = Delivery.Outcome;
-		Event.bLooseCargo = bLoose;
+		Event.PoolAfter = State.Pool;
+		Event.MultAfter = State.Mult;
+		State.TotalScore += Event.Base;
+		State.Energy = FMath::Min(static_cast<double>(Params.EnergyMax), State.Energy + Event.Base);
 		return Event;
 	}
 

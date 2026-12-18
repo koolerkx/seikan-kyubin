@@ -72,7 +72,8 @@ void FSKKBHudOrderMotionSpec::Define()
 		TestEqual(TEXT("calc held"), L.CalcHoldEnd - Deliver, 2.55, 1e-4);
 		TestEqual(TEXT("counted up"), L.CountEnd - Deliver, 2.95, 1e-4);
 		TestEqual(TEXT("transfer starts"), L.TransferStart - Deliver, 3.45, 1e-4);
-		TestEqual(TEXT("length"), L.End - Deliver, 3.9, 1e-4);
+		TestEqual(TEXT("arrival"), L.TransferEnd - Deliver, 3.9, 1e-4);
+		TestEqual(TEXT("fade complete"), L.End - Deliver, 4.2, 1e-4);
 	});
 
 	It("plays the delivery from the delivery to the end of its sequence", [this]()
@@ -192,7 +193,10 @@ void FSKKBHudOrderMotionSpec::Define()
 		const FSKKBHudOrderMotionFrame Landing = At(L.TransferEnd - 1e-6);
 		TestTrue(TEXT("upright at the end"), FMath::Abs(Landing.SumRotationDeg) < 1e-2f);
 		TestTrue(TEXT("lands on the target"), Landing.SumPosition.Equals(Path.Target, 0.5));
-		TestFalse(TEXT("gone after"), At(L.TransferEnd + 0.01).bSumVisible);
+		const auto Fade = At(L.TransferEnd + 0.15);
+		TestTrue(TEXT("fades at target"), Fade.bSumVisible && Fade.SumPosition.Equals(Path.Target, 0.01));
+		TestEqual(TEXT("half opacity"), Fade.SumOpacity, 0.5f, 1e-4f);
+		TestFalse(TEXT("gone after fade"), At(L.End).bSumVisible);
 	});
 
 	It("skips swap and transfer without a sum", [this]()
@@ -261,7 +265,7 @@ BEGIN_DEFINE_SPEC(FSKKBHudOrderTrackerSpec, "SKKB.Hud.Order.Tracker",
 	{
 		FSKKBScoreDrain Drain;
 		FSKKBScoreNotice Notice;
-		Notice.Type = FSKKBScoreNotice::EType::Event;
+		Notice.Type = Kind == ESKKBScoreEventKind::Delivery ? FSKKBScoreNotice::EType::OrderSettlement : FSKKBScoreNotice::EType::Event;
 		Notice.Event.Kind = Kind;
 		Notice.Event.Base = Base;
 		Drain.Notices.Add(Notice);
@@ -310,6 +314,7 @@ void FSKKBHudOrderTrackerSpec::Define()
 	{
 		FSKKBScoreDrain Drain = DrainWith(ESKKBScoreEventKind::Delivery, 1000.f);
 		Drain.Notices[0].Event.bLooseCargo = true;
+		Drain.Notices[0].Type = FSKKBScoreNotice::EType::Event;
 		TestFalse(TEXT("loose cargo alone settles no order"), SKKBHudOrder::AddDeliveries(Drain).IsSet());
 
 		Drain.Notices.Append(DrainWith(ESKKBScoreEventKind::Delivery, 30000.f).Notices);

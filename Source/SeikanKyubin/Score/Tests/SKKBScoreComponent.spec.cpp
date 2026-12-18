@@ -586,9 +586,10 @@ void FSKKBScoreComponentSpec::Define()
 			if (TestEqual(TEXT("one delivery makes one event"), Listener->EventCount, 1))
 			{
 				TestEqual(TEXT("the delivery's base"), Listener->EventBases[0], 30000.f, 1e-2f);
-				TestEqual(TEXT("the delivery's chain"), Listener->EventChains[0], 1);
+				TestEqual(TEXT("no delivery chain"), Listener->EventChains[0], 0);
 			}
-			TestEqual(TEXT("the pool is one special order"), Component->GetSnapshot().Pool, 30000.0, 1e-9);
+			TestEqual(TEXT("empty pool"), Component->GetSnapshot().Pool, 0.0, 1e-9);
+			TestEqual(TEXT("order paid"), Component->GetSnapshot().TotalScore, 30000.0, 1e-9);
 		});
 
 		It("scales the delivery by its cargo's DeliveryScoreScale and by 0.75 for a failed rule", [this]()
@@ -653,9 +654,7 @@ void FSKKBScoreComponentSpec::Define()
 				TestEqual(TEXT("perfect gate shot: 30000 x 1.5 x 2"), Listener->EventBases[0], 90000.f, 1e-2f);
 				TestEqual(TEXT("failed gate shot: 30000 x 1.5 x 0.75 only"), Listener->EventBases[1], 33750.f, 1e-2f);
 				TestEqual(TEXT("ship arrival: 30000 x 1.5"), Listener->EventBases[2], 45000.f, 1e-2f);
-				TestEqual(TEXT("first chain count"), Listener->EventChains[0], 1);
-				TestEqual(TEXT("second chain count"), Listener->EventChains[1], 2);
-				TestEqual(TEXT("third chain count"), Listener->EventChains[2], 3);
+				TestEqual(TEXT("no order chain"), Listener->EventChains[0] + Listener->EventChains[1] + Listener->EventChains[2], 0);
 			}
 		});
 
@@ -682,7 +681,7 @@ void FSKKBScoreComponentSpec::Define()
 			TArray<EDeliveryOutcome> Outcomes;
 			for (const FSKKBScoreNotice& Notice : Component->TakeNotices().Notices)
 			{
-				if (Notice.Type == FSKKBScoreNotice::EType::Event && Notice.Event.Kind == ESKKBScoreEventKind::Delivery)
+				if (Notice.Type == FSKKBScoreNotice::EType::OrderSettlement)
 				{
 					Outcomes.Add(Notice.Event.Outcome);
 				}
@@ -707,7 +706,7 @@ void FSKKBScoreComponentSpec::Define()
 			GateShot.bPerfect = true;
 			Component->HandleDeliveryFact(GateShot);
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
-			TestEqual(TEXT("the pool uses the edited perfect scale"), Component->GetSnapshot().Pool, 90000.0, 1e-9);
+			TestEqual(TEXT("order uses the edited perfect scale"), Component->GetSnapshot().TotalScore, 90000.0, 1e-9);
 		});
 
 		It("gives a Max Speed delivery marked perfect the same outcome scale", [this]()

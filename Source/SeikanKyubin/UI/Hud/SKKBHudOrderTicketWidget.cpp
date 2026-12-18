@@ -62,6 +62,11 @@ FSKKBHudOrderSumPath USKKBHudOrderTicketWidget::MakeSumPath() const
 	FSKKBHudOrderSumPath Path;
 	Path.Start = StickerCentre + RotateDeg(DoneCentreInSticker, StickerRotationDeg);
 	Path.Target = SumTarget;
+	if (ScoreAnchor)
+	{
+		const FGeometry& Geometry = Root->GetCachedGeometry();
+		Path.Target = Geometry.AbsoluteToLocal(*ScoreAnchor) - FVector2D(0.0, Geometry.GetLocalSize().Y);
+	}
 	Path.StartRotationDeg = StickerRotationDeg;
 	return Path;
 }
@@ -94,6 +99,21 @@ void USKKBHudOrderTicketWidget::ApplyOutcome()
 		Band->SetScalarParameterValue(TEXT("Rainbow"), bPerfect ? 1.f : 0.f);
 		Band->SetVectorParameterValue(TEXT("FillColor"), OutcomeColour());
 	}
+}
+
+void USKKBHudOrderTicketWidget::ResetTransfer()
+{
+	Events = {};
+	WaitingSettlement.Reset();
+	bPickupWaiting = false;
+	bHadOrder = false;
+}
+
+double USKKBHudOrderTicketWidget::PendingScore() const
+{
+	const double Queued = WaitingSettlement ? WaitingSettlement->Sum : 0.0;
+	return Events.DeliverAt && ClockS < SKKBHudOrderMotion::Timeline(Events, Tuning).TransferEnd
+		? Queued + Events.Sum : Queued;
 }
 
 void USKKBHudOrderTicketWidget::ApplyFrame(const FSKKBHudOrderFrame& Frame, float DeltaSeconds)
@@ -282,5 +302,12 @@ void USKKBHudOrderTicketWidget::ApplySum(const FSKKBHudOrderMotionFrame& Motion)
 	Txt_Sum->SetText(FText::FromString(TEXT("+") + FText::AsNumber(ShownPoints).ToString()));
 	// PlaceAtCorner reads the desired size, which follows the text only after a prepass.
 	Txt_Sum->ForceLayoutPrepass();
-	PlaceAtCorner(*Txt_Sum, Motion.SumPosition, Motion.SumScale, Motion.SumRotationDeg);
+	Txt_Sum->SetRenderOpacity(Motion.SumOpacity);
+	FVector2D Centre = Motion.SumPosition;
+	if (ScoreAnchor)
+	{
+		// Align the right edge of the scaled text with SCORE at landing.
+		Centre.X -= Txt_Sum->GetDesiredSize().X * 0.5 * (1.f - Tuning.TransferScaleShrink) * Motion.TransferProgress;
+	}
+	PlaceAtCorner(*Txt_Sum, Centre, Motion.SumScale, Motion.SumRotationDeg);
 }

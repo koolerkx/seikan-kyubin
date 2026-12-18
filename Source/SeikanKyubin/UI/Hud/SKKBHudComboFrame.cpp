@@ -72,6 +72,9 @@ FSKKBHudComboFrame FSKKBHudComboFrame::FromDrain(const FSKKBScoreDrain& Drain)
 			}
 			break;
 
+		case FSKKBScoreNotice::EType::OrderSettlement:
+			break;
+
 		case FSKKBScoreNotice::EType::Settle:
 			Frame.Settle = FHudSettle{ Notice.Settle.Score, Notice.Settle.Kind == ESKKBSettleKind::Interrupt };
 			break;

@@ -29,6 +29,9 @@ public:
 	USKKBHudOrderTicketWidget(const FObjectInitializer& ObjectInitializer);
 
 	void ApplyFrame(const FSKKBHudOrderFrame& Frame, float DeltaSeconds);
+	void ResetTransfer();
+	void SetScoreAnchor(FVector2D Anchor) { ScoreAnchor = Anchor; }
+	double PendingScore() const;
 
 	/** A perfect delivery's sticker band and status segment flow as the speed meter's rainbow does. */
 	void SetRainbowFrom(const FSKKBSpeedMeterMotionParams& SpeedMeterMotion);
@@ -187,6 +190,7 @@ private:
 	void SetCargoIcon(UTexture2D* Icon);
 
 	FSKKBHudOrderEvents Events;
+	TOptional<FVector2D> ScoreAnchor;
 	FSKKBHudOrderSettlement Settlement;
 	FSlateColor StatusNormalColour;
 	/** The calc line's ×scale as set in the designer. */
