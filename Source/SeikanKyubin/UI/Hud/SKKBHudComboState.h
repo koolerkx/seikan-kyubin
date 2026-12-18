@@ -150,15 +150,15 @@ struct SEIKANKYUBIN_API FHudComboEvent
 struct SEIKANKYUBIN_API FHudCountUp
 {
 	float Duration = 0.5f;
-	float From = 0.f;
-	float To = 0.f;
+	double From = 0.0;
+	double To = 0.0;
 	float Age = 0.f;
 
-	float Value() const;
+	double Value() const;
 
 	/** Counts up to a larger target from the value shown now; a smaller one is shown at once. */
-	void Retarget(float Target);
-	void Snap(float Target);
+	void Retarget(double Target);
+	void Snap(double Target);
 };
 
 /** The score layer: the counted pool and total, the combo row's punch, the event list, the settle ghost. */
@@ -210,13 +210,13 @@ struct SEIKANKYUBIN_API FHudComboState
 	 * Clears the event rows, freezes the total until the ghost lands and sends a ghost counting from the pool's
 	 * current display value, hidden or not, to InScore.
 	 */
-	void Settle(float InScore, bool bInterrupt);
+	void Settle(double InScore, bool bInterrupt);
 
-	void Update(float Dt, float TotalScore, float InPool, float Mult);
+	void Update(float Dt, double TotalScore, double InPool, float Mult);
 
-	float DisplayTotal() const { return Total.Value(); }
-	float DisplayPool() const { return Pool.Value(); }
-	float GhostValue() const { return GhostCount.Value(); }
+	double DisplayTotal() const { return Total.Value(); }
+	double DisplayPool() const { return Pool.Value(); }
+	double GhostValue() const { return GhostCount.Value(); }
 
 	/** A row's entry and fade, combined with its slot on the ladder. */
 	float EventScale(const FHudComboEvent& Event) const;

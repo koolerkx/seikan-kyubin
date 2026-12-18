@@ -79,31 +79,36 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 	// Three count-ups in turn: the pool, the ghost from the pool to the settled score, the total once the ghost lands.
 	FHudComboState Combo;
 	Combo.Update(0.f, 0.f, 700.f, 1.5f);
-	TestEqual(TEXT("the pool counts from zero"), Combo.DisplayPool(), 0.f, 0.001f);
+	TestEqual(TEXT("the pool counts from zero"), Combo.DisplayPool(), 0.0, 0.001);
 	Combo.Update(Combo.Tuning.PoolCountTime * 0.5f, 0.f, 700.f, 1.5f);
 	TestTrue(TEXT("the pool is counting"), Combo.DisplayPool() > 0.f && Combo.DisplayPool() < 700.f);
 	Combo.Update(Combo.Tuning.PoolCountTime * 0.5f, 0.f, 700.f, 1.5f);
-	TestEqual(TEXT("the pool reaches its value"), Combo.DisplayPool(), 700.f, 0.01f);
+	TestEqual(TEXT("the pool reaches its value"), Combo.DisplayPool(), 700.0, 0.01);
 
 	Combo.Settle(1050.f, false);
-	TestEqual(TEXT("the ghost starts at the pool"), Combo.GhostValue(), 700.f, 0.01f);
+	TestEqual(TEXT("the ghost starts at the pool"), Combo.GhostValue(), 700.0, 0.01);
 	Combo.Update(Combo.Tuning.GhostCountTime, 1050.f, 0.f, 1.f);
-	TestEqual(TEXT("the ghost reaches the settled score"), Combo.GhostValue(), 1050.f, 0.01f);
-	TestEqual(TEXT("the pool drops at once when the combo ends"), Combo.DisplayPool(), 0.f, 0.001f);
+	TestEqual(TEXT("the ghost reaches the settled score"), Combo.GhostValue(), 1050.0, 0.01);
+	TestEqual(TEXT("the pool drops at once when the combo ends"), Combo.DisplayPool(), 0.0, 0.001);
 	TestEqual(TEXT("the ghost holds on the row after counting"), Combo.GhostFly(), 0.f, 0.001f);
-	TestEqual(TEXT("the total waits for the ghost"), Combo.DisplayTotal(), 0.f, 0.001f);
+	TestEqual(TEXT("the total waits for the ghost"), Combo.DisplayTotal(), 0.0, 0.001);
 
 	Combo.Update(0.35f, 1050.f, 0.f, 1.f);
 	TestTrue(TEXT("ghost is flying at 0.75"), Combo.GhostFly() > 0.f && Combo.GhostFly() < 1.f);
 	TestEqual(TEXT("ghost is opaque while it flies"), Combo.GhostOpacity(), 1.f, 0.001f);
-	TestEqual(TEXT("the total waits while the ghost flies"), Combo.DisplayTotal(), 0.f, 0.001f);
+	TestEqual(TEXT("the total waits while the ghost flies"), Combo.DisplayTotal(), 0.0, 0.001);
 
 	Combo.Update(0.15f, 1050.f, 0.f, 1.f);
 	TestFalse(TEXT("ghost has landed at 0.9"), Combo.bGhost);
 	Combo.Update(Combo.Tuning.TotalCountTime * 0.5f, 1050.f, 0.f, 1.f);
 	TestTrue(TEXT("the total is counting after the landing"), Combo.DisplayTotal() > 0.f && Combo.DisplayTotal() < 1050.f);
 	Combo.Update(Combo.Tuning.TotalCountTime * 0.5f, 1050.f, 0.f, 1.f);
-	TestEqual(TEXT("the total reaches the score"), Combo.DisplayTotal(), 1050.f, 0.01f);
+	TestEqual(TEXT("the total reaches the score"), Combo.DisplayTotal(), 1050.0, 0.01);
+
+	FHudComboState Large;
+	Large.Settle(16777217.0, false);
+	Large.Update(Large.Tuning.GhostCountTime, 0.0, 0.0, 1.f);
+	TestEqual(TEXT("the ghost count keeps every digit above 16,777,216"), Large.GhostValue(), 16777217.0);
 
 	// A burst of five events in one frame is shown one row per interval, three rows at most, newest on top.
 	FHudComboState Burst;
@@ -158,7 +163,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 	Slow.Settle(100.f, false);
 	Slow.Update(1.f, 100.f, 0.f, 1.f);
 	TestTrue(TEXT("a longer ghost life keeps the ghost"), Slow.bGhost);
-	TestEqual(TEXT("a longer ghost life keeps the total waiting"), Slow.DisplayTotal(), 0.f, 0.001f);
+	TestEqual(TEXT("a longer ghost life keeps the total waiting"), Slow.DisplayTotal(), 0.0, 0.001);
 	Slow.Update(1.f, 100.f, 0.f, 1.f);
 	TestFalse(TEXT("the ghost lands at the tuned life"), Slow.bGhost);
 
@@ -215,7 +220,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		GhostPoolCurrent.Settle(100.f, false);
 		GhostPoolCurrent.Update(0.1f, 100.f, 300.f, 2.f);
 		TestEqual(TEXT("the hidden combo's pool is current at once"),
-			GhostPoolCurrent.DisplayPool(), 300.f, 0.001f);
+			GhostPoolCurrent.DisplayPool(), 300.0, 0.001);
 	}
 	{
 		FHudComboState GhostRowsDropped;
@@ -258,10 +263,10 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		GhostLandingPool.Update(0.05f, 100.f, 500.f, 1.f);
 		TestFalse(TEXT("the ghost lands on that frame"), GhostLandingPool.bGhost);
 		TestEqual(TEXT("the landing frame shows the current pool"),
-			GhostLandingPool.DisplayPool(), 500.f, 0.001f);
+			GhostLandingPool.DisplayPool(), 500.0, 0.001);
 
 		GhostLandingPool.Update(GhostLandingPool.Tuning.PoolCountTime * 0.5f, 100.f, 700.f, 1.f);
-		const float GhostLandingPoolValue = GhostLandingPool.DisplayPool();
+		const double GhostLandingPoolValue = GhostLandingPool.DisplayPool();
 		TestTrue(TEXT("the pool counts up again after the landing"),
 			GhostLandingPoolValue > 500.f && GhostLandingPoolValue < 700.f);
 	}
@@ -272,7 +277,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		GhostHiddenSettle.Push({ TEXT("HIDDEN"), 100.f, EHudEventKind::NearMiss, 1 });
 		GhostHiddenSettle.Settle(600.f, false);
 		TestEqual(TEXT("the new ghost counts from the hidden combo's pool"),
-			GhostHiddenSettle.GhostValue(), 300.f, 0.001f);
+			GhostHiddenSettle.GhostValue(), 300.0, 0.001);
 		TestTrue(TEXT("the hidden combo leaves no row behind"), GhostHiddenSettle.PendingEvents.IsEmpty());
 		GhostHiddenSettle.Update(GhostHiddenSettle.Tuning.GhostLife, 600.f, 0.f, 1.f);
 		TestFalse(TEXT("the hidden combo's ghost lands"), GhostHiddenSettle.bGhost);
@@ -300,7 +305,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the hidden combo's ghost opacity at 0.5"),
 			GhostComboTiming.GhostOpacity(), GhostPlainTiming.GhostOpacity(), 0.001f);
 		TestEqual(TEXT("the hidden combo's ghost count at 0.5"),
-			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001f);
+			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001);
 		TestEqual(TEXT("the hidden combo's total hold at 0.5"),
 			GhostComboTiming.TotalHold, GhostPlainTiming.TotalHold, 0.001f);
 
@@ -311,7 +316,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the hidden combo's ghost opacity at 0.75"),
 			GhostComboTiming.GhostOpacity(), GhostPlainTiming.GhostOpacity(), 0.001f);
 		TestEqual(TEXT("the hidden combo's ghost count at 0.75"),
-			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001f);
+			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001);
 		TestEqual(TEXT("the hidden combo's total hold at 0.75"),
 			GhostComboTiming.TotalHold, GhostPlainTiming.TotalHold, 0.001f);
 
@@ -322,7 +327,7 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the hidden combo's ghost opacity after the landing"),
 			GhostComboTiming.GhostOpacity(), GhostPlainTiming.GhostOpacity(), 0.001f);
 		TestEqual(TEXT("the hidden combo's ghost count after the landing"),
-			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001f);
+			GhostComboTiming.GhostValue(), GhostPlainTiming.GhostValue(), 0.001);
 		TestEqual(TEXT("the hidden combo's total hold after the landing"),
 			GhostComboTiming.TotalHold, GhostPlainTiming.TotalHold, 0.001f);
 	}

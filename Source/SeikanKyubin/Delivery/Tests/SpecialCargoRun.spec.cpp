@@ -13,7 +13,9 @@
 #include "EngineUtils.h"
 #include "Flight/Game/SKKBGameState.h"
 #include "GameRound/GameRoundClockComponent.h"
+#include "Score/Tests/ScoreTestWorld.h"
 #include "Ship/SKKBShipPawn.h"
+#include "Ship/SKKBShipTuning.h"
 #include "Stellar/Planet.h"
 #include "Stellar/StellarSystemActor.h"
 #include "Stellar/StellarSystemDefinition.h"
@@ -72,6 +74,48 @@ BEGIN_DEFINE_SPEC(FSpecialCargoRunSitesSpec, "SKKB.Delivery.SpecialCargoRun.Site
 		AStellarSystemActor* System = World->SpawnActorDeferred<AStellarSystemActor>(AStellarSystemActor::StaticClass(), Where);
 		System->Definition = Definition;
 		System->FinishSpawning(Where);
+	}
+
+	/** A 1500 cm capture sphere around a 1000 cm body, off the shared capture settings. */
+	static void GiveCaptureSphere(APlanet& Planet)
+	{
+		Planet.CaptureSettings = nullptr;
+		Planet.CaptureOverrides.bOverride_CaptureRadiusScale = true;
+		Planet.CaptureOverrides.CaptureRadiusScale = 1.5f;
+	}
+
+	/** The system's bare planet has no mesh, so no radius: give it the 1000 cm engine sphere. */
+	APlanet* SizeTargetPlanet() const
+	{
+		APlanet* Planet = AStellarSystemActor::FindPlanetInWorld(World, TargetPlace.SystemId, TargetPlace.PlanetId);
+		UStaticMesh* Sphere = SKKBScoreTest::LoadEngineSphere();
+		if (Planet && Sphere)
+		{
+			Planet->FindComponentByClass<UStaticMeshComponent>()->SetStaticMesh(Sphere);
+			Planet->Scale = 1000.f / static_cast<float>(Sphere->GetBounds().SphereRadius);
+			GiveCaptureSphere(*Planet);
+		}
+		return Planet;
+	}
+
+	/** What a ship of the default tuning makes of the planet's drop-off radius, before any neighbour is considered. */
+	static float EnlargedRadiusCmOf(const APlanet& Planet)
+	{
+		const USKKBShipTuning* Numbers = GetDefault<USKKBShipTuning>();
+		return DeliverySiteRadius::EnlargedRadiusCm(
+			Planet.GetCaptureRadius(), Planet.GetCollisionRadiusCm(), Numbers->ModelRadiusM, Numbers->CollisionRadiusM);
+	}
+
+	ADeliverySite* FindSite(FOrderId Id, EDeliverySitePurpose Purpose) const
+	{
+		for (TActorIterator<ADeliverySite> It(World); It; ++It)
+		{
+			if (It->GetOrderId() == Id && It->GetPurpose() == Purpose && !It->IsActorBeingDestroyed())
+			{
+				return *It;
+			}
+		}
+		return nullptr;
 	}
 
 	FOrderId AddCarryingOrder(const UCargoTypeDefinition* CargoType)
@@ -214,6 +258,71 @@ void FSpecialCargoRunSitesSpec::Define()
 			Receivers->OnAnyCargoReceived.Broadcast(*Receiver, FVector::ForwardVector);
 		}
 		TestEqual(TEXT("no dropoff one short"), CountDropoffSites(Id), 0);
+	});
+
+	It("enlarges the dropoff site of a planet with no neighbour and keeps the capture radius as its original", [this]()
+	{
+		APlanet* Planet = SizeTargetPlanet();
+		if (!Ship || !TestNotNull(TEXT("planet"), Planet))
+		{
+			return;
+		}
+		const float CaptureRadiusCm = Planet->GetCaptureRadius();
+		TestTrue(TEXT("the planet can capture"), CaptureRadiusCm > 0.f);
+		const FOrderId Id = AddCarryingOrder(NewObject<UCargoTypeDefinition>(GetTransientPackage()));
+		const ADeliverySite* Site = FindSite(Id, EDeliverySitePurpose::Dropoff);
+		if (TestNotNull(TEXT("site"), Site))
+		{
+			TestEqual(TEXT("original radius"), Site->GetOriginalRadiusCm(), CaptureRadiusCm);
+			TestTrue(TEXT("enlarged"), Site->GetRadiusCm() > CaptureRadiusCm);
+			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), EnlargedRadiusCmOf(*Planet), 0.01f);
+		}
+	});
+
+	It("keeps the original radius of a dropoff site whose enlarged radius would reach a neighbour's capture sphere", [this]()
+	{
+		APlanet* Planet = SizeTargetPlanet();
+		APlanet* Neighbour = SKKBScoreTest::SpawnScoreTestPlanet(World, FVector::ZeroVector, 1000.f);
+		if (!Ship || !TestNotNull(TEXT("planet"), Planet) || !TestNotNull(TEXT("neighbour"), Neighbour))
+		{
+			return;
+		}
+		GiveCaptureSphere(*Neighbour);
+		const float CaptureRadiusCm = Planet->GetCaptureRadius();
+		const float EnlargedRadiusCm = EnlargedRadiusCmOf(*Planet);
+		TestTrue(TEXT("the radius would be enlarged"), EnlargedRadiusCm > CaptureRadiusCm);
+		// The spheres are clear of each other at the original radius and touch at the enlarged one.
+		const double CentreDistanceCm = 0.5 * (CaptureRadiusCm + EnlargedRadiusCm) + Neighbour->GetCaptureRadius();
+		Neighbour->SetActorLocation(Planet->GetActorLocation() + FVector(CentreDistanceCm, 0.0, 0.0));
+		TestEqual(TEXT("the planets' least distance is the current one without an orbit"),
+			Planet->GetMinimumCentreDistanceCm(*Neighbour), CentreDistanceCm, 0.01);
+
+		const FOrderId Id = AddCarryingOrder(NewObject<UCargoTypeDefinition>(GetTransientPackage()));
+		const ADeliverySite* Site = FindSite(Id, EDeliverySitePurpose::Dropoff);
+		if (TestNotNull(TEXT("site"), Site))
+		{
+			TestEqual(TEXT("original radius"), Site->GetOriginalRadiusCm(), CaptureRadiusCm);
+			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), CaptureRadiusCm);
+		}
+	});
+
+	It("never enlarges a pickup site", [this]()
+	{
+		APlanet* Planet = SizeTargetPlanet();
+		if (!Ship || !TestNotNull(TEXT("planet"), Planet))
+		{
+			return;
+		}
+		const float CaptureRadiusCm = Planet->GetCaptureRadius();
+		TestTrue(TEXT("the dropoff of this planet would be enlarged"), EnlargedRadiusCmOf(*Planet) > CaptureRadiusCm);
+		const FOrderId Id = GameState->GetOrderBoard()->Add(
+			NewObject<UCargoTypeDefinition>(GetTransientPackage()), TargetPlace, DeliveryTest::MakeShipArrival(TEXT("planet-9")));
+		const ADeliverySite* Site = FindSite(Id, EDeliverySitePurpose::Pickup);
+		if (TestNotNull(TEXT("site"), Site))
+		{
+			TestEqual(TEXT("original radius"), Site->GetOriginalRadiusCm(), CaptureRadiusCm);
+			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), CaptureRadiusCm);
+		}
 	});
 }
 

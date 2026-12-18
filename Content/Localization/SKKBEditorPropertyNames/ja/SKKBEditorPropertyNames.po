@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SKKBEditorPropertyNames\n"
-"POT-Creation-Date: 2026-12-16 14:19\n"
-"PO-Revision-Date: 2026-12-16 14:19\n"
+"POT-Creation-Date: 2026-12-18 16:52\n"
+"PO-Revision-Date: 2026-12-18 16:52\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -489,19 +489,33 @@ msgctxt "UObjectDisplayNames,FlightControlParams:Deceleration"
 msgid "Deceleration"
 msgstr "減速度"
 
-#. Key:	SKKBScoreParams:Delivery
-#. SourceLocation:	Meta-data for key DisplayName of member Delivery in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-#: Meta-data for key DisplayName of member Delivery in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-msgctxt "UObjectDisplayNames,SKKBScoreParams:Delivery"
-msgid "Delivery"
-msgstr "配送"
+#. Key:	SKKBScoreParams:DeliveryFailedScale
+#. SourceLocation:	Meta-data for key DisplayName of member DeliveryFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DeliveryFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DeliveryFailedScale"
+msgid "Delivery Failed Scale"
+msgstr "失敗時の配送点数倍率"
 
-#. Key:	SKKBScoreParams:DeliveryRuleFailedScale
-#. SourceLocation:	Meta-data for key DisplayName of member DeliveryRuleFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-#: Meta-data for key DisplayName of member DeliveryRuleFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-msgctxt "UObjectDisplayNames,SKKBScoreParams:DeliveryRuleFailedScale"
-msgid "Delivery Rule Failed Scale"
-msgstr ""
+#. Key:	SKKBScoreParams:DeliveryLooseCargo
+#. SourceLocation:	Meta-data for key DisplayName of member DeliveryLooseCargo in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DeliveryLooseCargo in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DeliveryLooseCargo"
+msgid "Delivery Loose Cargo"
+msgstr "カーゴ射出の配送"
+
+#. Key:	SKKBScoreParams:DeliveryPerfectScale
+#. SourceLocation:	Meta-data for key DisplayName of member DeliveryPerfectScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DeliveryPerfectScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DeliveryPerfectScale"
+msgid "Delivery Perfect Scale"
+msgstr "パーフェクト配送の点数倍率"
+
+#. Key:	SKKBScoreParams:DeliverySpecialOrder
+#. SourceLocation:	Meta-data for key DisplayName of member DeliverySpecialOrder in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DeliverySpecialOrder in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DeliverySpecialOrder"
+msgid "Delivery Special Order"
+msgstr "スペシャルオーダーの配送"
 
 #. Key:	SKKBShipTuning:DishYawSpeedDegS
 #. SourceLocation:	Meta-data for key DisplayName of member DishYawSpeedDegS in SKKBShipTuning (type: FloatProperty, owner: SKKBShipTuning)
@@ -509,13 +523,6 @@ msgstr ""
 msgctxt "UObjectDisplayNames,SKKBShipTuning:DishYawSpeedDegS"
 msgid "Dish Yaw Speed Deg S"
 msgstr "レーダーの回転速度"
-
-#. Key:	SKKBScoreParams:Drift
-#. SourceLocation:	Meta-data for key DisplayName of member Drift in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-#: Meta-data for key DisplayName of member Drift in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-msgctxt "UObjectDisplayNames,SKKBScoreParams:Drift"
-msgid "Drift"
-msgstr "ドリフト"
 
 #. Key:	FlightControlParams:DriftAngleDeg
 #. SourceLocation:	Meta-data for key DisplayName of member DriftAngleDeg in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -720,6 +727,13 @@ msgctxt "UObjectDisplayNames,FlightControlParams:DriftHoldSpeed"
 msgid "Drift Hold Speed"
 msgstr "ドリフト維持速度"
 
+#. Key:	SKKBScoreParams:DriftLevelPoints
+#. SourceLocation:	Meta-data for key DisplayName of member DriftLevelPoints in SKKBScoreParams (type: ArrayProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DriftLevelPoints in SKKBScoreParams (type: ArrayProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DriftLevelPoints"
+msgid "Drift Level Points"
+msgstr "ドリフトのレベル別点数"
+
 #. Key:	FlightControlParams:DriftMaxSpeed
 #. SourceLocation:	Meta-data for key DisplayName of member DriftMaxSpeed in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
 #: Meta-data for key DisplayName of member DriftMaxSpeed in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -733,6 +747,13 @@ msgstr "ドリフト最高速度"
 msgctxt "UObjectDisplayNames,FlightControlParams:DriftMinSpeed"
 msgid "Drift Min Speed"
 msgstr "ドリフト最低速度"
+
+#. Key:	SKKBScoreParams:DriftMultStep
+#. SourceLocation:	Meta-data for key DisplayName of member DriftMultStep in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key DisplayName of member DriftMultStep in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectDisplayNames,SKKBScoreParams:DriftMultStep"
+msgid "Drift Mult Step"
+msgstr "ドリフトのコンボ倍率の増分"
 
 #. Key:	FlightControlParams:DriftSecondsPerLevel
 #. SourceLocation:	Meta-data for key DisplayName of member DriftSecondsPerLevel in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -1356,13 +1377,6 @@ msgstr "ゲート A"
 msgctxt "UObjectDisplayNames,SKKBExpressway:GateB"
 msgid "Gate B"
 msgstr "ゲート B"
-
-#. Key:	SKKBScoreParams:GateDeliveryScoreScale
-#. SourceLocation:	Meta-data for key DisplayName of member GateDeliveryScoreScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-#: Meta-data for key DisplayName of member GateDeliveryScoreScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-msgctxt "UObjectDisplayNames,SKKBScoreParams:GateDeliveryScoreScale"
-msgid "Gate Delivery Score Scale"
-msgstr ""
 
 #. Key:	SKKBExpressway:GateFieldRadiusM
 #. SourceLocation:	Meta-data for key DisplayName of member GateFieldRadiusM in SKKBExpressway (type: FloatProperty, owner: SKKBExpressway)

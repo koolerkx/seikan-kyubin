@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SKKBEditorToolTips\n"
-"POT-Creation-Date: 2026-12-16 14:19\n"
-"PO-Revision-Date: 2026-12-16 14:19\n"
+"POT-Creation-Date: 2026-12-18 16:52\n"
+"PO-Revision-Date: 2026-12-18 16:52\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -412,19 +412,33 @@ msgctxt "UObjectToolTips,FlightControlParams:Deceleration"
 msgid "Deceleration once the trigger is released, and while over the top speed, m/s^2."
 msgstr "Deceleration once the trigger is released, and while over the top speed, m/s^2."
 
-#. Key:	SKKBScoreParams:Delivery
-#. SourceLocation:	Meta-data for key ToolTip of member Delivery in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-#: Meta-data for key ToolTip of member Delivery in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-msgctxt "UObjectToolTips,SKKBScoreParams:Delivery"
-msgid "Delivery: BasePoints is points times the chain count n, plus its multiplier step and window refresh."
-msgstr "Delivery: BasePoints is points times the chain count n, plus its multiplier step and window refresh."
+#. Key:	SKKBScoreParams:DeliveryFailedScale
+#. SourceLocation:	Meta-data for key ToolTip of member DeliveryFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DeliveryFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DeliveryFailedScale"
+msgid "Multiplies a special order's points when its cargo rule failed; it wins over a perfect delivery, factor."
+msgstr "Multiplies a special order's points when its cargo rule failed; it wins over a perfect delivery, factor."
 
-#. Key:	SKKBScoreParams:DeliveryRuleFailedScale
-#. SourceLocation:	Meta-data for key ToolTip of member DeliveryRuleFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-#: Meta-data for key ToolTip of member DeliveryRuleFailedScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-msgctxt "UObjectToolTips,SKKBScoreParams:DeliveryRuleFailedScale"
-msgid "Multiplies a delivery's base points when its cargo's rule failed (冷凍便 kept too slow), factor."
-msgstr "Multiplies a delivery's base points when its cargo's rule failed (冷凍便 kept too slow), factor."
+#. Key:	SKKBScoreParams:DeliveryLooseCargo
+#. SourceLocation:	Meta-data for key ToolTip of member DeliveryLooseCargo in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DeliveryLooseCargo in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DeliveryLooseCargo"
+msgid "A loose cargo shot at a planet: BasePoints is the fixed payout, plus its multiplier step and window refresh."
+msgstr "A loose cargo shot at a planet: BasePoints is the fixed payout, plus its multiplier step and window refresh."
+
+#. Key:	SKKBScoreParams:DeliveryPerfectScale
+#. SourceLocation:	Meta-data for key ToolTip of member DeliveryPerfectScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DeliveryPerfectScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DeliveryPerfectScale"
+msgid "Multiplies a special order's points for a perfect delivery (gate shot or fulfilled speed objective), factor."
+msgstr "Multiplies a special order's points for a perfect delivery (gate shot or fulfilled speed objective), factor."
+
+#. Key:	SKKBScoreParams:DeliverySpecialOrder
+#. SourceLocation:	Meta-data for key ToolTip of member DeliverySpecialOrder in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DeliverySpecialOrder in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DeliverySpecialOrder"
+msgid "A special order delivery: BasePoints is multiplied by the cargo type's DeliveryScoreScale and the outcome scale."
+msgstr "A special order delivery: BasePoints is multiplied by the cargo type's DeliveryScoreScale and the outcome scale."
 
 #. Key:	SKKBShipTuning:DishYawSpeedDegS
 #. SourceLocation:	Meta-data for key ToolTip of member DishYawSpeedDegS in SKKBShipTuning (type: FloatProperty, owner: SKKBShipTuning)
@@ -432,13 +446,6 @@ msgstr "Multiplies a delivery's base points when its cargo's rule failed (冷凍
 msgctxt "UObjectToolTips,SKKBShipTuning:DishYawSpeedDegS"
 msgid "Radar: how fast the dish turns about the vertical axis, deg/s; + is clockwise seen from above, negative counterclockwise."
 msgstr "Radar: how fast the dish turns about the vertical axis, deg/s; + is clockwise seen from above, negative counterclockwise."
-
-#. Key:	SKKBScoreParams:Drift
-#. SourceLocation:	Meta-data for key ToolTip of member Drift in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-#: Meta-data for key ToolTip of member Drift in SKKBScoreParams (type: StructProperty, owner: SKKBScoreParams)
-msgctxt "UObjectToolTips,SKKBScoreParams:Drift"
-msgid "Drift: BasePoints is points per second of drift, plus its multiplier step and window refresh."
-msgstr "Drift: BasePoints is points per second of drift, plus its multiplier step and window refresh."
 
 #. Key:	FlightControlParams:DriftAngleDeg
 #. SourceLocation:	Meta-data for key ToolTip of member DriftAngleDeg in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -643,6 +650,13 @@ msgctxt "UObjectToolTips,FlightControlParams:DriftHoldSpeed"
 msgid "Speed with the drift button alone, without throttle, m/s."
 msgstr "Speed with the drift button alone, without throttle, m/s."
 
+#. Key:	SKKBScoreParams:DriftLevelPoints
+#. SourceLocation:	Meta-data for key ToolTip of member DriftLevelPoints in SKKBScoreParams (type: ArrayProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DriftLevelPoints in SKKBScoreParams (type: ArrayProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DriftLevelPoints"
+msgid "Points paid when a drift reaches charge level 1, 2 and 3, in that order. A level past the list pays nothing."
+msgstr "Points paid when a drift reaches charge level 1, 2 and 3, in that order. A level past the list pays nothing."
+
 #. Key:	FlightControlParams:DriftMaxSpeed
 #. SourceLocation:	Meta-data for key ToolTip of member DriftMaxSpeed in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
 #: Meta-data for key ToolTip of member DriftMaxSpeed in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -656,6 +670,13 @@ msgstr "Speed with the drift button and full throttle, m/s; the afterburner does
 msgctxt "UObjectToolTips,FlightControlParams:DriftMinSpeed"
 msgid "The drift mode starts only above this speed, m/s."
 msgstr "The drift mode starts only above this speed, m/s."
+
+#. Key:	SKKBScoreParams:DriftMultStep
+#. SourceLocation:	Meta-data for key ToolTip of member DriftMultStep in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+#: Meta-data for key ToolTip of member DriftMultStep in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
+msgctxt "UObjectToolTips,SKKBScoreParams:DriftMultStep"
+msgid "Combo multiplier added by each drift charge level reached, dimensionless."
+msgstr "Combo multiplier added by each drift charge level reached, dimensionless."
 
 #. Key:	FlightControlParams:DriftSecondsPerLevel
 #. SourceLocation:	Meta-data for key ToolTip of member DriftSecondsPerLevel in FlightControlParams (type: FloatProperty, owner: FlightControlParams)
@@ -759,8 +780,8 @@ msgstr "The energy tube in front, away from the tunnel. When the energy material
 #. SourceLocation:	Meta-data for key ToolTip of member EnergyMax in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 #: Meta-data for key ToolTip of member EnergyMax in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
 msgctxt "UObjectToolTips,SKKBScoreParams:EnergyMax"
-msgid "Energy held at most, energy points."
-msgstr "Energy held at most, energy points."
+msgid "Energy held at most, energy points. The round starts with a third of it."
+msgstr "Energy held at most, energy points. The round starts with a third of it."
 
 #. Key:	ExpresswayWarpGateColors:EnergyRear
 #. SourceLocation:	Meta-data for key ToolTip of member EnergyRear in ExpresswayWarpGateColors (type: StructProperty, owner: ExpresswayWarpGateColors)
@@ -1272,13 +1293,6 @@ msgstr "Gate A, in the actor's own frame, cm: the near end of the tube. Drag eit
 msgctxt "UObjectToolTips,SKKBExpressway:GateB"
 msgid "Gate B, in the actor's own frame, cm: the far end of the tube."
 msgstr "Gate B, in the actor's own frame, cm: the far end of the tube."
-
-#. Key:	SKKBScoreParams:GateDeliveryScoreScale
-#. SourceLocation:	Meta-data for key ToolTip of member GateDeliveryScoreScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-#: Meta-data for key ToolTip of member GateDeliveryScoreScale in SKKBScoreParams (type: FloatProperty, owner: SKKBScoreParams)
-msgctxt "UObjectToolTips,SKKBScoreParams:GateDeliveryScoreScale"
-msgid "Multiplies the base points for a delivery completed by a gate shot."
-msgstr "Multiplies the base points for a delivery completed by a gate shot."
 
 #. Key:	SKKBExpressway:GateFieldRadiusM
 #. SourceLocation:	Meta-data for key ToolTip of member GateFieldRadiusM in SKKBExpressway (type: FloatProperty, owner: SKKBExpressway)

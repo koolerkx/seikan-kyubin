@@ -84,9 +84,9 @@ void USKKBHudComboWidget::ApplyFrame(const FSKKBHudComboFrame& Frame, float Delt
 	}
 	if (Frame.Settle)
 	{
-		Combo.Settle(static_cast<float>(Frame.Settle->Score), Frame.Settle->bInterrupt);
+		Combo.Settle(Frame.Settle->Score, Frame.Settle->bInterrupt);
 	}
-	Combo.Update(DeltaSeconds, 0.f, static_cast<float>(Frame.Pool), Frame.Mult);
+	Combo.Update(DeltaSeconds, 0.0, Frame.Pool, Frame.Mult);
 
 	ApplyRow(Frame, Frame.bComboActive && !Combo.bGhost, DeltaSeconds);
 	ApplyEvents();

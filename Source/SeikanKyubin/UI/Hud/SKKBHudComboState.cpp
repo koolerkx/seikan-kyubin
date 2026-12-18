@@ -15,12 +15,12 @@ namespace
 	}
 }
 
-float FHudCountUp::Value() const
+double FHudCountUp::Value() const
 {
-	return FMath::Lerp(From, To, EaseOutCubic(Duration > 0.f ? Age / Duration : 1.f));
+	return FMath::Lerp(From, To, static_cast<double>(EaseOutCubic(Duration > 0.f ? Age / Duration : 1.f)));
 }
 
-void FHudCountUp::Retarget(float Target)
+void FHudCountUp::Retarget(double Target)
 {
 	if (Target < To)
 	{
@@ -34,7 +34,7 @@ void FHudCountUp::Retarget(float Target)
 	}
 }
 
-void FHudCountUp::Snap(float Target)
+void FHudCountUp::Snap(double Target)
 {
 	From = Target;
 	To = Target;
@@ -131,7 +131,7 @@ void FHudComboState::ShowEvent(const FHudEventLine& Line)
 	}
 }
 
-void FHudComboState::Settle(float InScore, bool bInterrupt)
+void FHudComboState::Settle(double InScore, bool bInterrupt)
 {
 	// The rows belong to the combo that ends here; a new combo starts a fresh list.
 	Events.Reset();
@@ -148,7 +148,7 @@ void FHudComboState::Settle(float InScore, bool bInterrupt)
 	TotalHold = Tuning.GhostLife;
 }
 
-void FHudComboState::Update(float Dt, float TotalScore, float InPool, float Mult)
+void FHudComboState::Update(float Dt, double TotalScore, double InPool, float Mult)
 {
 	Pool.Duration = Tuning.PoolCountTime;
 	Total.Duration = Tuning.TotalCountTime;
