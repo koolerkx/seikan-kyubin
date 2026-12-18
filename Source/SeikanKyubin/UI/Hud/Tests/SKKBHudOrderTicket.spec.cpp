@@ -76,7 +76,7 @@ void FSKKBHudOrderTicketSpec::Define()
 		TestEqual(TEXT("open"), Ticket->Txt_Destination->GetText().ToString(), FString(TEXT("Planet B")));
 	});
 
-	It("counts the sum's text up", [this]()
+	It("counts in the ticket colour and uses white only in flight and during landing", [this]()
 	{
 		UClass* TicketClass = LoadClass<USKKBHudOrderTicketWidget>(nullptr, TEXT("/Game/UI/Hud/WBP_HudOrderTicket.WBP_HudOrderTicket_C"));
 		if (!TestNotNull(TEXT("WBP_HudOrderTicket class"), TicketClass))
@@ -86,6 +86,7 @@ void FSKKBHudOrderTicketSpec::Define()
 		USKKBHudOrderTicketWidget* Ticket = CreateWidget<USKKBHudOrderTicketWidget>(GEditor->GetEditorWorldContext().World(), TicketClass);
 		const TSharedRef<SWidget> TicketSlate = Ticket->TakeWidget();
 
+		const FSlateColor TicketColour = Ticket->Txt_Sum->GetColorAndOpacity();
 		Step(*Ticket, Carrying(TEXT("A")));
 		Step(*Ticket, Delivered(TEXT("A"), 1600.f));
 		const FSKKBHudOrderTimeline Line = SKKBHudOrderMotion::Timeline(Ticket->Events, Ticket->Tuning);
@@ -94,9 +95,19 @@ void FSKKBHudOrderTicketSpec::Define()
 		Ticket->ApplyFrame(FSKKBHudOrderFrame(), 0.25f);
 		TestEqual(TEXT("counted up"), Ticket->Txt_Sum->GetText().ToString(), FString(TEXT("+1,600")));
 		TestEqual(TEXT("still pending"), Ticket->PendingScore(), 1600.0);
+		Ticket->ApplyFrame({}, static_cast<float>(Line.TransferStart - 0.01 - Ticket->ClockS));
+		TestTrue(TEXT("original colour until takeoff"), Ticket->Txt_Sum->GetColorAndOpacity() == TicketColour);
+		Ticket->ApplyFrame({}, 0.05f);
+		TestTrue(TEXT("white in flight"), Ticket->Txt_Sum->GetColorAndOpacity() == FSlateColor(FLinearColor::White));
 		Ticket->ApplyFrame({}, static_cast<float>(Line.TransferEnd + 0.15 - Ticket->ClockS));
+		TestTrue(TEXT("white during fade"), Ticket->Txt_Sum->GetColorAndOpacity() == FSlateColor(FLinearColor::White));
 		TestEqual(TEXT("released during fade"), Ticket->PendingScore(), 0.0);
 		TestEqual(TEXT("half faded"), Ticket->Txt_Sum->GetRenderOpacity(), 0.5f, 1e-4f);
+		Ticket->ApplyFrame({}, 0.3f);
+		Step(*Ticket, Carrying(TEXT("B")));
+		Step(*Ticket, Delivered(TEXT("B"), 800.f));
+		Ticket->ApplyFrame({}, static_cast<float>(Line.CalcHoldEnd - *Line.Deliver + 0.2));
+		TestTrue(TEXT("next ticket uses original colour"), Ticket->Txt_Sum->GetColorAndOpacity() == TicketColour);
 	});
 
 	It("shows each outcome in the sticker's text and band and in the status segment's colour, with one status text", [this]()

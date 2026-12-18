@@ -294,6 +294,16 @@ void USKKBHudOrderTicketWidget::ApplySticker(const FSKKBHudOrderMotionFrame& Mot
 void USKKBHudOrderTicketWidget::ApplySum(const FSKKBHudOrderMotionFrame& Motion)
 {
 	Txt_Sum->SetVisibility(Motion.bSumVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (Motion.TransferProgress > 0.f && !SumColourBeforeFlight)
+	{
+		SumColourBeforeFlight = Txt_Sum->GetColorAndOpacity();
+		Txt_Sum->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+	}
+	else if (Motion.TransferProgress == 0.f && SumColourBeforeFlight)
+	{
+		Txt_Sum->SetColorAndOpacity(*SumColourBeforeFlight);
+		SumColourBeforeFlight.Reset();
+	}
 	if (!Motion.bSumVisible)
 	{
 		return;

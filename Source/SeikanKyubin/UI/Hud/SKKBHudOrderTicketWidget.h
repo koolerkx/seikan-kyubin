@@ -193,6 +193,7 @@ private:
 	TOptional<FVector2D> ScoreAnchor;
 	FSKKBHudOrderSettlement Settlement;
 	FSlateColor StatusNormalColour;
+	TOptional<FSlateColor> SumColourBeforeFlight;
 	/** The calc line's ×scale as set in the designer. */
 	FSlateColor CalcScaleNormalColour;
 	FSlateFontInfo CalcScaleNormalFont;
