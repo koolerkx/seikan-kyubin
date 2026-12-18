@@ -29,6 +29,8 @@ struct FDeliveryFact
 	uint64 ShotId = 0;
 	FCargoItemId CargoItemId;
 	bool bInitialRoundOffer = false;
+	/** Set only by a loose cargo shot's score notice: no order stands behind it. */
+	bool bLooseCargo = false;
 
 	/** A failed cargo rule wins over a perfect delivery. */
 	EDeliveryOutcome GetOutcome() const

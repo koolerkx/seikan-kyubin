@@ -26,8 +26,8 @@ namespace SKKBRecordProtocol
 		{
 			return MAX_int32;
 		}
-		// Match the float precision of FHudFormat::Score before flooring.
-		const double RecordFloored = FMath::FloorToDouble(static_cast<double>(static_cast<float>(Value)));
+		// Floored in double like FHudFormat::Score, so the upload equals the displayed score digit for digit.
+		const double RecordFloored = FMath::FloorToDouble(Value);
 		return static_cast<int32>(FMath::Clamp(RecordFloored, 0.0, static_cast<double>(MAX_int32)));
 	}
 

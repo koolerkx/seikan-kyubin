@@ -42,16 +42,17 @@ void FSKKBRecordProtocolSpec::Define()
 		TestTrue(TEXT("different"), RecordFirst != RecordSecond);
 	});
 
-	It("floors at HUD precision and saturates to the API range", [this]()
+	It("floors in double like the HUD and saturates to the API range", [this]()
 	{
 		TestEqual(TEXT("floor"), ToApiInt(1234.9), 1234);
+		TestEqual(TEXT("first integer a float cannot hold"), ToApiInt(16777217.0), 16777217);
+		TestEqual(TEXT("past 44 million"), ToApiInt(44000001.0), 44000001);
 		TestEqual(TEXT("zero"), ToApiInt(0), 0);
 		TestEqual(TEXT("negative"), ToApiInt(-5), 0);
 		TestEqual(TEXT("NaN"), ToApiInt(std::numeric_limits<double>::quiet_NaN()), 0);
 		TestEqual(TEXT("infinity"), ToApiInt(std::numeric_limits<double>::infinity()), MAX_int32);
 		TestEqual(TEXT("overflow"), ToApiInt(3.0e10), MAX_int32);
 		TestEqual(TEXT("limit"), ToApiInt(2147483647.0), MAX_int32);
-		TestEqual(TEXT("HUD precision"), ToApiInt(16777217.0), 16777216);
 	});
 
 	It("matches only the JSON media type regardless of case and parameters", [this]()

@@ -49,6 +49,7 @@ FSKKBHudComboFrame FSKKBHudComboFrame::FromDrain(const FSKKBScoreDrain& Drain)
 	Frame.ComboTimeLeft = Drain.Snapshot.ComboTimeLeft;
 	Frame.ComboWindowSeconds = Drain.Snapshot.ComboWindowSeconds;
 	Frame.bComboActive = Drain.Snapshot.bComboActive;
+	Frame.bProtected = Drain.Snapshot.bComboProtected;
 
 	for (const FSKKBScoreNotice& Notice : Drain.Notices)
 	{
@@ -64,13 +65,15 @@ FSKKBHudComboFrame FSKKBHudComboFrame::FromDrain(const FSKKBScoreDrain& Drain)
 					? EHudEventKind::Delivery
 					: EHudEventKind::NearMiss;
 				Line.Chain = Notice.Event.Chain;
-				Line.PenaltyScale = Notice.Event.PenaltyScale;
+				Line.bLooseCargo = Notice.Event.bLooseCargo;
+				Line.OutcomeScale = Notice.Event.OutcomeScale;
+				Line.MultGain = Notice.Event.MultGain;
 				Frame.NewEvents.Add(Line);
 			}
 			break;
 
 		case FSKKBScoreNotice::EType::Settle:
-			Frame.Settle = FHudSettle{ static_cast<float>(Notice.Settle.Score), Notice.Settle.Kind == ESKKBSettleKind::Interrupt };
+			Frame.Settle = FHudSettle{ Notice.Settle.Score, Notice.Settle.Kind == ESKKBSettleKind::Interrupt };
 			break;
 
 		case FSKKBScoreNotice::EType::Reset:

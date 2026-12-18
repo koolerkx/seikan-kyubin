@@ -9,5 +9,5 @@ FText USKKBTextLibrary::FormatDateTime(const FDateTime& DateTime, const FString&
 
 FText USKKBTextLibrary::FormatScore(double Score)
 {
-	return FText::FromString(FHudFormat::Score(static_cast<float>(Score)));
+	return FText::FromString(FHudFormat::Score(Score));
 }

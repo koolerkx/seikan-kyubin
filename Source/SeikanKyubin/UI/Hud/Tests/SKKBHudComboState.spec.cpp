@@ -17,8 +17,64 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("mult rounds 1.75 up"), FHudFormat::Mult(1.75f), FString(TEXT("1.8")));
 	TestEqual(TEXT("mult shows the cap as 5.0"), FHudFormat::Mult(5.f), FString(TEXT("5.0")));
 	TestEqual(TEXT("ghost is signed and grouped"), FHudFormat::Ghost(1200.f), FString(TEXT("+1,200")));
-	TestEqual(TEXT("delivery chain"), FHudFormat::EventLine({ TEXT("納品"), 200.f, EHudEventKind::Delivery, 3 }), FString(TEXT("納品 +200 ×3")));
-	TestEqual(TEXT("a single delivery has no chain"), FHudFormat::EventLine({ TEXT("納品"), 200.f, EHudEventKind::Delivery, 1 }), FString(TEXT("納品 +200")));
+	TestEqual(TEXT("scores above 16,777,216 keep every digit"), FHudFormat::Score(16777217.0), FString(TEXT("16,777,217")));
+	TestEqual(TEXT("scores above 44,000,000 keep every digit"), FHudFormat::Score(44000001.0), FString(TEXT("44,000,001")));
+	TestEqual(TEXT("a delivery shows no chain number"), FHudFormat::EventLine({ TEXT("納品"), 200.f, EHudEventKind::Delivery, 3 }), FString(TEXT("納品 +200")));
+
+	FHudEventLine LooseLine;
+	LooseLine.Label = TEXT("納品");
+	LooseLine.Base = 3000.f;
+	LooseLine.bLooseCargo = true;
+	LooseLine.Count = 3;
+	TestEqual(TEXT("merged loose cargo shows its count and points"), FHudFormat::EventLine(LooseLine), FString(TEXT("納品 ×3 +3,000")));
+	LooseLine.Count = 1;
+	LooseLine.Base = 1000.f;
+	TestEqual(TEXT("one loose cargo shows only its points"), FHudFormat::EventLine(LooseLine), FString(TEXT("納品 +1,000")));
+
+	FHudEventLine OrderLine;
+	OrderLine.Label = TEXT("納品：冷凍便");
+	OrderLine.Base = 45000.f;
+	OrderLine.OutcomeScale = 0.75f;
+	OrderLine.MultGain = 1.5f;
+	TestEqual(TEXT("a failed order shows its outcome and the multiplier it added"), FHudFormat::EventLine(OrderLine),
+		FString(TEXT("納品：冷凍便 +45,000 (×0.75) 倍率+1.5")));
+	OrderLine.OutcomeScale = 1.f;
+	TestEqual(TEXT("a normal order shows no outcome"), FHudFormat::EventLine(OrderLine), FString(TEXT("納品：冷凍便 +45,000 倍率+1.5")));
+	OrderLine.OutcomeScale = 2.f;
+	TestEqual(TEXT("a perfect order shows its outcome"), FHudFormat::EventLine(OrderLine), FString(TEXT("納品：冷凍便 +45,000 (×2) 倍率+1.5")));
+
+	// Loose cargo merges into the newest loose row, queued or shown, and a trick in between splits it.
+	{
+		FHudEventLine Loose;
+		Loose.Label = TEXT("納品");
+		Loose.Base = 1000.f;
+		Loose.bLooseCargo = true;
+		FHudComboState Merging;
+		Merging.Push(Loose);
+		Merging.Push(Loose);
+		if (TestEqual(TEXT("two queued loose cargo make one row"), Merging.PendingEvents.Num(), 1))
+		{
+			TestEqual(TEXT("the queued row counts both"), Merging.PendingEvents[0].Count, 2);
+			TestEqual(TEXT("the queued row adds the points"), Merging.PendingEvents[0].Base, 2000.f, 0.001f);
+		}
+		Merging.Update(0.f, 0.f, 0.f, 1.f);
+		TestTrue(TEXT("the row is shown"), Merging.PendingEvents.IsEmpty() && Merging.Events.Num() == 1);
+		Merging.Push(Loose);
+		if (TestEqual(TEXT("a loose cargo after it merges into the shown row"), Merging.Events.Num(), 1))
+		{
+			TestEqual(TEXT("the shown row counts three"), Merging.Events[0].Source.Count, 3);
+			TestEqualSensitive(TEXT("the shown row's text"), Merging.Events[0].Text, FString(TEXT("納品 ×3 +3,000")));
+		}
+		TestTrue(TEXT("nothing is queued for it"), Merging.PendingEvents.IsEmpty());
+
+		FHudEventLine Trick;
+		Trick.Label = TEXT("ニアミス");
+		Trick.Base = 1000.f;
+		Trick.Kind = EHudEventKind::NearMiss;
+		Merging.Push(Trick);
+		Merging.Push(Loose);
+		TestEqual(TEXT("a trick in between splits the rows"), Merging.PendingEvents.Num(), 2);
+	}
 
 	// Three count-ups in turn: the pool, the ghost from the pool to the settled score, the total once the ghost lands.
 	FHudComboState Combo;

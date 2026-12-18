@@ -68,7 +68,39 @@ void FHudComboState::Push(const FHudEventLine& Line)
 	{
 		return;
 	}
+	if (Line.bLooseCargo && MergeIntoLooseCargoLine(Line))
+	{
+		return;
+	}
 	PendingEvents.Add(Line);
+}
+
+bool FHudComboState::MergeIntoLooseCargoLine(const FHudEventLine& Line)
+{
+	const auto Merge = [&Line](FHudEventLine& Target)
+	{
+		Target.Count += Line.Count;
+		Target.Base += Line.Base;
+	};
+	if (!PendingEvents.IsEmpty())
+	{
+		FHudEventLine& Newest = PendingEvents.Last();
+		if (!Newest.bLooseCargo)
+		{
+			return false;
+		}
+		Merge(Newest);
+		return true;
+	}
+	if (!Events.IsEmpty() && Events[0].Source.bLooseCargo)
+	{
+		FHudComboEvent& Shown = Events[0];
+		Merge(Shown.Source);
+		Shown.Text = FHudFormat::EventLine(Shown.Source);
+		Shown.Age = 0.f;
+		return true;
+	}
+	return false;
 }
 
 void FHudComboState::ShowNextPendingEvent(float Dt)
@@ -89,6 +121,7 @@ void FHudComboState::ShowEvent(const FHudEventLine& Line)
 		++Existing.Index;
 	}
 	FHudComboEvent& Event = Events.InsertDefaulted_GetRef(0);
+	Event.Source = Line;
 	Event.Text = FHudFormat::EventLine(Line);
 	Event.Index = 0;
 	Event.Y = EventTop;

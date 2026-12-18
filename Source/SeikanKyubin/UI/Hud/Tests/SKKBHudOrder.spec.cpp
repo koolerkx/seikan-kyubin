@@ -302,8 +302,18 @@ void FSKKBHudOrderTrackerSpec::Define()
 		FSKKBScoreDrain Drain = DrainWith(ESKKBScoreEventKind::Delivery, 400.f);
 		Drain.Notices.Append(DrainWith(ESKKBScoreEventKind::NearMiss, 200.f).Notices);
 		Drain.Notices.Append(DrainWith(ESKKBScoreEventKind::Delivery, 100.f).Notices);
-		TestEqual(TEXT("sum"), SKKBHudOrder::AddDeliveries(Drain).Get({}).Sum, 500.f);
+		TestEqual(TEXT("sum"), SKKBHudOrder::AddDeliveries(Drain).Get({}).Sum, 500.0, 1e-9);
 		TestFalse(TEXT("none"), SKKBHudOrder::AddDeliveries(DrainWith(ESKKBScoreEventKind::Drift, 50.f)).IsSet());
+	});
+
+	It("leaves loose cargo Delivery events out of the order's sum", [this]()
+	{
+		FSKKBScoreDrain Drain = DrainWith(ESKKBScoreEventKind::Delivery, 1000.f);
+		Drain.Notices[0].Event.bLooseCargo = true;
+		TestFalse(TEXT("loose cargo alone settles no order"), SKKBHudOrder::AddDeliveries(Drain).IsSet());
+
+		Drain.Notices.Append(DrainWith(ESKKBScoreEventKind::Delivery, 30000.f).Notices);
+		TestEqual(TEXT("only the order counts"), SKKBHudOrder::AddDeliveries(Drain).Get({}).Sum, 30000.0, 1e-9);
 	});
 
 	It("takes base points and scale from the last Delivery event", [this]()
@@ -317,7 +327,7 @@ void FSKKBHudOrderTrackerSpec::Define()
 		Drain.Notices[0].Event.Base = 200.f;
 		Drain.Notices[0].Event.Scale = 0.5f;
 		const FSKKBHudOrderSettlement Added = SKKBHudOrder::AddDeliveries(Drain, Raised).Get({});
-		TestEqual(TEXT("sum of both"), Added.Sum, 1400.f);
+		TestEqual(TEXT("sum of both"), Added.Sum, 1400.0, 1e-9);
 		TestEqual(TEXT("last base points"), Added.BasePoints, 400.f);
 		TestEqual(TEXT("last scale"), Added.Scale, 0.5f);
 	});
@@ -403,7 +413,7 @@ void FSKKBHudOrderTrackerSpec::Define()
 		const FSKKBHudOrderFrame Frame = Tracker.Update(nullptr, nullptr, Board,DrainWith(ESKKBScoreEventKind::Delivery, 400.f));
 		TestTrue(TEXT("delivered"), Frame.bDelivered);
 		TestFalse(TEXT("order"), Frame.bHasOrder);
-		TestEqual(TEXT("sum"), Frame.Settlement.Get({}).Sum, 400.f);
+		TestEqual(TEXT("sum"), Frame.Settlement.Get({}).Sum, 400.0, 1e-9);
 		TestTrue(TEXT("content"), Frame.Content.IsSet());
 		TestFalse(TEXT("one tick only"), Tracker.Update(nullptr, nullptr, Board,FSKKBScoreDrain()).bDelivered);
 	});
@@ -415,7 +425,7 @@ void FSKKBHudOrderTrackerSpec::Define()
 		CompleteOrder();
 		const FSKKBHudOrderFrame Frame = Tracker.Update(nullptr, nullptr, Board,FSKKBScoreDrain());
 		TestTrue(TEXT("delivered"), Frame.bDelivered);
-		TestEqual(TEXT("sum"), Frame.Settlement.Get({}).Sum, 300.f);
+		TestEqual(TEXT("sum"), Frame.Settlement.Get({}).Sum, 300.0, 1e-9);
 	});
 
 	It("waits for a late event, then settles without a sum", [this]()

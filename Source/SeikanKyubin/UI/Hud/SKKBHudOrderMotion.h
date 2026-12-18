@@ -115,7 +115,7 @@ struct SEIKANKYUBIN_API FSKKBHudOrderEvents
 	TOptional<double> PickupAt;
 	TOptional<double> DeliverAt;
 	/** Points shown on the sticker after the swap; 0 skips swap and transfer. */
-	float Sum = 0.f;
+	double Sum = 0.0;
 };
 
 enum class ESKKBHudOrderPhase : uint8

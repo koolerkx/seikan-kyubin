@@ -74,7 +74,7 @@ FSKKBHudOrderTimeline SKKBHudOrderMotion::Timeline(const FSKKBHudOrderEvents& Ev
 	if (Events.DeliverAt.IsSet())
 	{
 		Line.Deliver = FMath::Max(Events.DeliverAt.GetValue(), Line.Pickup);
-		const bool bHasSum = Events.Sum > 0.f;
+		const bool bHasSum = Events.Sum > 0.0;
 		Line.ReopenEnd = *Line.Deliver + Seconds(Tuning.Reopen);
 		Line.StampEnd = Line.ReopenEnd + Seconds(Tuning.Stamp);
 		Line.HoldSettleEnd = Line.StampEnd + Seconds(Tuning.StampHold);
@@ -158,7 +158,7 @@ FSKKBHudOrderMotionFrame SKKBHudOrderMotion::Evaluate(double TimeS, const FSKKBH
 	Frame.Plate = Frame.Content == ESKKBHudOrderContent::Empty ? ESKKBHudOrderPlate::Empty
 		: bSticker ? ESKKBHudOrderPlate::Delivered : ESKKBHudOrderPlate::Transport;
 
-	if (Events.Sum > 0.f && TimeS >= Line.HoldSettleEnd)
+	if (Events.Sum > 0.0 && TimeS >= Line.HoldSettleEnd)
 	{
 		const auto FadeOut = [&Tuning](float Q) { return 1.f - SKKBHudOrderMotion::ApplyEase(Tuning.Swap.Ease, Q * 2.f); };
 		const auto FadeIn = [&Tuning](float Q) { return SKKBHudOrderMotion::ApplyEase(Tuning.Swap.Ease, Q * 2.f - 1.f); };

@@ -285,7 +285,7 @@ void FSKKBHudComboSpec::Define()
 					ESKKBScoreEventKind::SharpTurn,
 					ESKKBScoreEventKind::Drift,
 				};
-				const float Bases[] = { 400.f, 800.f, 200.f, 100.f, 50.f };
+				const float Bases[] = { 1000.f, 1000.f, 200.f, 100.f, 500.f };
 				for (int32 Index = 0; Index < Frame.NewEvents.Num(); ++Index)
 				{
 					const FHudEventLine& Line = Frame.NewEvents[Index];
@@ -315,7 +315,7 @@ void FSKKBHudComboSpec::Define()
 			const FSKKBHudComboFrame Settled = Gather();
 			if (TestTrue(TEXT("the settle is shown with its own drain"), Settled.Settle.IsSet()))
 			{
-				TestEqual(TEXT("the settle's score"), Settled.Settle->Score, 250.f);
+				TestEqual(TEXT("the settle's score"), Settled.Settle->Score, 250.0, 1e-9);
 				TestFalse(TEXT("an auto settle is not an interrupt"), Settled.Settle->bInterrupt);
 			}
 			TestEqual(TEXT("the event before the settle came with it"), Settled.NewEvents.Num(), 1);

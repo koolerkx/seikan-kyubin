@@ -494,8 +494,8 @@ void FSKKBScoreComponentSpec::Define()
 		Step(Rest, 1.f / 60.f);
 		if (TestEqual(TEXT("two deliveries make two events"), Listener->EventCount, 2))
 		{
-			TestEqual(TEXT("the first delivery's base"), Listener->EventBases[0], 400.f, 1e-3f);
-			TestEqual(TEXT("the second delivery's base"), Listener->EventBases[1], 800.f, 1e-3f);
+			TestEqual(TEXT("the first delivery's base"), Listener->EventBases[0], 1000.f, 1e-3f);
+			TestEqual(TEXT("the second delivery's base: loose cargo is a fixed payout"), Listener->EventBases[1], 1000.f, 1e-3f);
 			TestEqual(TEXT("the first delivery's chain"), Listener->EventChains[0], 1);
 			TestEqual(TEXT("the second delivery's chain"), Listener->EventChains[1], 2);
 		}
@@ -509,14 +509,14 @@ void FSKKBScoreComponentSpec::Define()
 		Step(Rest, 1.f / 60.f);
 		if (TestEqual(TEXT("the delivery waits for a positive step"), Listener->EventCount, 1))
 		{
-			TestEqual(TEXT("the delivery's base"), Listener->EventBases[0], 400.f, 1e-3f);
+			TestEqual(TEXT("the delivery's base"), Listener->EventBases[0], 1000.f, 1e-3f);
 			TestEqual(TEXT("the delivery's chain"), Listener->EventChains[0], 1);
 		}
 	});
 
 	Describe("on a delivery fact", [this]()
 	{
-		It("counts one delivery for a Cargo.Delivered fact of its ship, like NotifyDelivery", [this]()
+		It("counts one special order delivery for a Cargo.Delivered fact of its ship", [this]()
 		{
 			USKKBScoreComponent* Component = Score();
 			USKKBScoreTestListener* Listener = Listen(Component);
@@ -529,13 +529,13 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("one delivery makes one event"), Listener->EventCount, 1))
 			{
-				TestEqual(TEXT("the delivery's base"), Listener->EventBases[0], 400.f, 1e-3f);
+				TestEqual(TEXT("the delivery's base"), Listener->EventBases[0], 30000.f, 1e-2f);
 				TestEqual(TEXT("the delivery's chain"), Listener->EventChains[0], 1);
 			}
-			TestEqual(TEXT("the pool matches one NotifyDelivery"), Component->GetSnapshot().Pool, 400.0, 1e-9);
+			TestEqual(TEXT("the pool is one special order"), Component->GetSnapshot().Pool, 30000.0, 1e-9);
 		});
 
-		It("scales the delivery by its cargo's DeliveryScoreScale and halves it for a failed rule", [this]()
+		It("scales the delivery by its cargo's DeliveryScoreScale and by 0.75 for a failed rule", [this]()
 		{
 			USKKBScoreComponent* Component = Score();
 			USKKBScoreTestListener* Listener = Listen(Component);
@@ -552,7 +552,7 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("one event"), Listener->EventCount, 1))
 			{
-				TestEqual(TEXT("400 x 1.5 x 0.5"), Listener->EventBases[0], 300.f, 1e-3f);
+				TestEqual(TEXT("30000 x 1.5 x 0.75"), Listener->EventBases[0], 33750.f, 1e-2f);
 			}
 
 			FDeliveryFact Achieved = MakeFact(DeliveryTags::CargoDelivered, Ship, FOrderId{ 2 });
@@ -561,11 +561,11 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("two events"), Listener->EventCount, 2))
 			{
-				TestEqual(TEXT("400 x chain 2 x 1.5"), Listener->EventBases[1], 1200.f, 1e-3f);
+				TestEqual(TEXT("30000 x 1.5: the chain count does not raise it"), Listener->EventBases[1], 45000.f, 1e-2f);
 			}
 		});
 
-		It("applies the gate bonus and the failed-rule penalty independently to each delivery", [this]()
+		It("applies the perfect and failed outcome independently to each delivery, a failed rule winning", [this]()
 		{
 			USKKBScoreComponent* Component = Score();
 			USKKBScoreTestListener* Listener = Listen(Component);
@@ -594,9 +594,9 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("one event per delivery"), Listener->EventCount, 3))
 			{
-				TestEqual(TEXT("gate shot: 400 x 1 x 1.5 x 2"), Listener->EventBases[0], 1200.f, 1e-3f);
-				TestEqual(TEXT("failed gate shot: 400 x 2 x 1.5 x 0.5 x 2"), Listener->EventBases[1], 1200.f, 1e-3f);
-				TestEqual(TEXT("ship arrival: 400 x 3 x 1.5"), Listener->EventBases[2], 1800.f, 1e-3f);
+				TestEqual(TEXT("perfect gate shot: 30000 x 1.5 x 2"), Listener->EventBases[0], 90000.f, 1e-2f);
+				TestEqual(TEXT("failed gate shot: 30000 x 1.5 x 0.75 only"), Listener->EventBases[1], 33750.f, 1e-2f);
+				TestEqual(TEXT("ship arrival: 30000 x 1.5"), Listener->EventBases[2], 45000.f, 1e-2f);
 				TestEqual(TEXT("first chain count"), Listener->EventChains[0], 1);
 				TestEqual(TEXT("second chain count"), Listener->EventChains[1], 2);
 				TestEqual(TEXT("third chain count"), Listener->EventChains[2], 3);
@@ -635,7 +635,7 @@ void FSKKBScoreComponentSpec::Define()
 				EDeliveryOutcome::Perfect, EDeliveryOutcome::Failed, EDeliveryOutcome::Failed, EDeliveryOutcome::Normal });
 		});
 
-		It("reads the gate bonus from the score tuning", [this]()
+		It("reads the perfect scale from the score tuning", [this]()
 		{
 			USKKBScoreComponent* Component = Score();
 			if (!TestNotNull(TEXT("score component"), Component))
@@ -643,7 +643,7 @@ void FSKKBScoreComponentSpec::Define()
 				return;
 			}
 			USKKBScoreTuning* Tuning = SKKBScoreTest::MakeTestTuning(Ship);
-			Tuning->Score.GateDeliveryScoreScale = 3.f;
+			Tuning->Score.DeliveryPerfectScale = 3.f;
 			Component->SetTuningForTest(Tuning);
 
 			FDeliveryFact GateShot = MakeFact(DeliveryTags::CargoDelivered, Ship, FOrderId{ 1 });
@@ -651,10 +651,10 @@ void FSKKBScoreComponentSpec::Define()
 			GateShot.bPerfect = true;
 			Component->HandleDeliveryFact(GateShot);
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
-			TestEqual(TEXT("the pool uses the edited gate bonus"), Component->GetSnapshot().Pool, 1200.0, 1e-9);
+			TestEqual(TEXT("the pool uses the edited perfect scale"), Component->GetSnapshot().Pool, 90000.0, 1e-9);
 		});
 
-		It("gives a Max Speed delivery marked perfect the same method scale", [this]()
+		It("gives a Max Speed delivery marked perfect the same outcome scale", [this]()
 		{
 			USKKBScoreComponent* Component = Score();
 			USKKBScoreTestListener* Listener = Listen(Component);
@@ -670,7 +670,7 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("one event"), Listener->EventCount, 1))
 			{
-				TestEqual(TEXT("400 x 1 x 1 x 2"), Listener->EventBases[0], 800.f, 1e-3f);
+				TestEqual(TEXT("30000 x 2"), Listener->EventBases[0], 60000.f, 1e-2f);
 			}
 
 			FDeliveryFact Ordinary = MakeFact(DeliveryTags::CargoDelivered, Ship, FOrderId{ 2 });
@@ -679,7 +679,7 @@ void FSKKBScoreComponentSpec::Define()
 			Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 			if (TestEqual(TEXT("two events"), Listener->EventCount, 2))
 			{
-				TestEqual(TEXT("400 x 2 x 1"), Listener->EventBases[1], 800.f, 1e-3f);
+				TestEqual(TEXT("30000 x 1"), Listener->EventBases[1], 30000.f, 1e-2f);
 			}
 		});
 
@@ -761,7 +761,7 @@ void FSKKBScoreComponentSpec::Define()
 		});
 	});
 
-	It("times a drift from the ship's OnDriftChanged", [this]()
+	It("pays a drift level from the sampled charge while the ship drifts", [this]()
 	{
 		USKKBScoreComponent* Component = Score();
 		USKKBScoreTestListener* Listener = Listen(Component);
@@ -769,18 +769,26 @@ void FSKKBScoreComponentSpec::Define()
 		{
 			return;
 		}
-		const FSKKBScoreSample Rest = Sample(FVector::ZeroVector);
+		FSKKBScoreSample Charged = Sample(FVector::ZeroVector);
+		Charged.DriftCharge = 0.4f;
+
+		Step(Charged, 0.5f);
+		TestEqual(TEXT("a charge without a drift pays nothing"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 0);
 
 		Ship->OnDriftChanged.Broadcast(true);
-		Step(Rest, 0.5f);
-		Step(Rest, 0.5f);
-		Ship->OnDriftChanged.Broadcast(false);
-		Step(Rest, 1.f / 60.f);
-
-		if (TestEqual(TEXT("one drift event"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 1))
+		Step(Charged, 0.5f);
+		if (TestEqual(TEXT("level 1 pays"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 1))
 		{
-			TestEqual(TEXT("the drift pays per second"), Listener->EventBases[0], 50.f, 1e-3f);
+			TestEqual(TEXT("level 1 base"), Listener->EventBases[0], 500.f, 1e-3f);
 		}
+		Step(Charged, 0.5f);
+		TestEqual(TEXT("holding the level pays nothing more"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 1);
+
+		Charged.DriftCharge = 1.f;
+		Step(Charged, 0.5f);
+		TestEqual(TEXT("levels 2 and 3 pay"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 3);
+		Step(Charged, 0.5f);
+		TestEqual(TEXT("the top level does not repeat"), Listener->CountEvents(ESKKBScoreEventKind::Drift), 3);
 	});
 
 	It("reads the turn amount and the reachable turn rate", [this]()
@@ -906,10 +914,10 @@ void FSKKBScoreComponentSpec::Define()
 		Step(Sample(FVector::ZeroVector), 1.f / 60.f);
 		if (TestEqual(TEXT("two events"), Listener->EventCount, 2))
 		{
-			TestEqual(TEXT("the first pool"), Listener->EventPoolsAfter[0], 400.0, 1e-9);
-			TestEqual(TEXT("the second pool"), Listener->EventPoolsAfter[1], 1200.0, 1e-9);
-			TestEqual(TEXT("the first mult"), Listener->EventMultsAfter[0], 1.5f, 1e-6f);
-			TestEqual(TEXT("the second mult"), Listener->EventMultsAfter[1], 2.f, 1e-6f);
+			TestEqual(TEXT("the first pool"), Listener->EventPoolsAfter[0], 1000.0, 1e-9);
+			TestEqual(TEXT("the second pool"), Listener->EventPoolsAfter[1], 2000.0, 1e-9);
+			TestEqual(TEXT("the first mult"), Listener->EventMultsAfter[0], 1.25f, 1e-6f);
+			TestEqual(TEXT("the second mult"), Listener->EventMultsAfter[1], 1.5f, 1e-6f);
 			TestEqual(TEXT("the first chain"), Listener->EventChains[0], 1);
 			TestEqual(TEXT("the second chain"), Listener->EventChains[1], 2);
 		}
@@ -946,7 +954,7 @@ void FSKKBScoreComponentSpec::Define()
 		}
 		if (First->SettleScores.Num() == 1)
 		{
-			TestEqual(TEXT("the match end pays 1200 times 2"), First->SettleScores[0], 2400.0, 1e-9);
+			TestEqual(TEXT("the match end pays 2000 times 1.5"), First->SettleScores[0], 3000.0, 1e-9);
 		}
 		const FSKKBScoreDrain Drain = Component->TakeNotices();
 		if (TestEqual(TEXT("the settle closes the drain"), Drain.Notices.Num(), 3))
@@ -955,7 +963,7 @@ void FSKKBScoreComponentSpec::Define()
 				static_cast<int32>(Drain.Notices[2].Type),
 				static_cast<int32>(FSKKBScoreNotice::EType::Settle));
 		}
-		TestEqual(TEXT("the settle's snapshot holds the total"), Drain.Snapshot.TotalScore, 2400.0, 1e-9);
+		TestEqual(TEXT("the settle's snapshot holds the total"), Drain.Snapshot.TotalScore, 3000.0, 1e-9);
 	});
 
 	It("runs a listener's reset after the events it is being told and drops nothing into it", [this]()
@@ -1067,7 +1075,7 @@ void FSKKBScoreComponentSpec::Define()
 					static_cast<int32>(Drain.Notices[63].Type),
 					static_cast<int32>(FSKKBScoreNotice::EType::Settle));
 			}
-			TestEqual(TEXT("the settle's snapshot carries the total"), Drain.Snapshot.TotalScore, 10100000.0, 1e-6);
+			TestEqual(TEXT("the settle's snapshot carries the total"), Drain.Snapshot.TotalScore, 500000.0, 1e-6);
 		}
 
 		// A reset survives a hundred events after it.

@@ -157,7 +157,7 @@ void FSKKBRecordRoundHookSpec::Define()
 		RecordScore->EmitEventForDebug(ESKKBScoreEventKind::NearMiss);
 		TestEqual(TEXT("an unsettled combo has no best yet"), RecordScore->GetSnapshot().BestComboScore, 0.0, 1e-9);
 		RecordScore->SettleForDebug(ESKKBSettleKind::Auto);
-		TestEqual(TEXT("the first payout becomes the best"), RecordScore->GetSnapshot().BestComboScore, 250.0, 1e-9);
+		TestEqual(TEXT("the first payout becomes the best"), RecordScore->GetSnapshot().BestComboScore, 1250.0, 1e-9);
 
 		// The end settles a second, smaller payout: the total and the best differ, so a swapped pair fails below.
 		RecordScore->EmitEventForDebug(ESKKBScoreEventKind::SharpTurn);
@@ -169,13 +169,13 @@ void FSKKBRecordRoundHookSpec::Define()
 		const FSKKBScoreSnapshot RecordSnapshot = RecordScore->GetSnapshot();
 		TestEqual(TEXT("one submit"), RecordSubmitCalls, 1);
 		TestEqual(TEXT("the score is the floored total"), RecordSubmitScoreValue,
-			FMath::FloorToInt32(static_cast<float>(RecordSnapshot.TotalScore)));
+			FMath::FloorToInt32(RecordSnapshot.TotalScore));
 		TestEqual(TEXT("the max combo is the floored best combo"), RecordSubmitMaxComboValue,
-			FMath::FloorToInt32(static_cast<float>(RecordSnapshot.BestComboScore)));
+			FMath::FloorToInt32(RecordSnapshot.BestComboScore));
 		TestTrue(TEXT("the end settle gave the best combo a payout"), RecordSubmitMaxComboValue > 0);
 		TestTrue(TEXT("the total differs from the best"), RecordSubmitScoreValue != RecordSubmitMaxComboValue);
-		TestEqual(TEXT("the total is the sum of both payouts"), RecordSubmitScoreValue, 375);
-		TestEqual(TEXT("the best is the first payout"), RecordSubmitMaxComboValue, 250);
+		TestEqual(TEXT("the total is the sum of both payouts"), RecordSubmitScoreValue, 1470);
+		TestEqual(TEXT("the best is the first payout"), RecordSubmitMaxComboValue, 1250);
 
 		RecordHook->Tick(0.1f);
 		TestEqual(TEXT("a play is submitted once"), RecordSubmitCalls, 1);

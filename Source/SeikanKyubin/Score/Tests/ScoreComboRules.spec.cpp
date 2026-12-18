@@ -42,30 +42,38 @@ void FScoreComboRulesSpec::Define()
 
 		TestEqual(TEXT("ComboWindowSeconds"), D.ComboWindowSeconds, 3.f, 1e-6f);
 		TestEqual(TEXT("MultMax"), D.MultMax, 5.f, 1e-6f);
-		TestEqual(TEXT("EnergyMax"), D.EnergyMax, 1000.f, 1e-6f);
-		TestEqual(TEXT("AfterburnerEnergyCost"), D.AfterburnerEnergyCost, 110.f, 1e-6f);
-		TestEqual(TEXT("RateMove"), D.RateMove, 5.f, 1e-6f);
-		TestEqual(TEXT("RateMid"), D.RateMid, 15.f, 1e-6f);
-		TestEqual(TEXT("RateHigh"), D.RateHigh, 40.f, 1e-6f);
-		TestEqual(TEXT("RateBurn"), D.RateBurn, 60.f, 1e-6f);
+		TestEqual(TEXT("EnergyMax"), D.EnergyMax, 30000.f, 1e-6f);
+		TestEqual(TEXT("AfterburnerEnergyCost"), D.AfterburnerEnergyCost, 4500.f, 1e-6f);
+		TestEqual(TEXT("RateMove"), D.RateMove, 50.f, 1e-6f);
+		TestEqual(TEXT("RateMid"), D.RateMid, 150.f, 1e-6f);
+		TestEqual(TEXT("RateHigh"), D.RateHigh, 400.f, 1e-6f);
+		TestEqual(TEXT("RateBurn"), D.RateBurn, 600.f, 1e-6f);
 		TestEqual(TEXT("SpeedMoveMin"), D.SpeedMoveMin, 5.f, 1e-6f);
 		TestEqual(TEXT("SpeedMid"), D.SpeedMid, 50.f, 1e-6f);
 		TestEqual(TEXT("SpeedHigh"), D.SpeedHigh, 80.f, 1e-6f);
 		TestEqual(TEXT("SpeedBurnTier"), D.SpeedBurnTier, 95.f, 1e-6f);
-		TestEqual(TEXT("NearMiss.BasePoints"), D.NearMiss.BasePoints, 200.f, 1e-6f);
+		TestEqual(TEXT("NearMiss.BasePoints"), D.NearMiss.BasePoints, 1000.f, 1e-6f);
 		TestEqual(TEXT("NearMiss.MultStep"), D.NearMiss.MultStep, 0.25f, 1e-6f);
 		TestTrue(TEXT("NearMiss.bRefreshesWindow"), D.NearMiss.bRefreshesWindow);
-		TestEqual(TEXT("NearMissBurnBase"), D.NearMissBurnBase, 300.f, 1e-6f);
-		TestEqual(TEXT("SharpTurn.BasePoints"), D.SharpTurn.BasePoints, 100.f, 1e-6f);
-		TestEqual(TEXT("SharpTurn.MultStep"), D.SharpTurn.MultStep, 0.25f, 1e-6f);
+		TestEqual(TEXT("NearMissBurnBase"), D.NearMissBurnBase, 1500.f, 1e-6f);
+		TestEqual(TEXT("SharpTurn.BasePoints"), D.SharpTurn.BasePoints, 200.f, 1e-6f);
+		TestEqual(TEXT("SharpTurn.MultStep"), D.SharpTurn.MultStep, 0.10f, 1e-6f);
 		TestTrue(TEXT("SharpTurn.bRefreshesWindow"), D.SharpTurn.bRefreshesWindow);
-		TestEqual(TEXT("Drift.BasePoints"), D.Drift.BasePoints, 50.f, 1e-6f);
-		TestEqual(TEXT("Drift.MultStep"), D.Drift.MultStep, 0.25f, 1e-6f);
-		TestTrue(TEXT("Drift.bRefreshesWindow"), D.Drift.bRefreshesWindow);
-		TestEqual(TEXT("Delivery.BasePoints"), D.Delivery.BasePoints, 400.f, 1e-6f);
-		TestEqual(TEXT("Delivery.MultStep"), D.Delivery.MultStep, 0.5f, 1e-6f);
-		TestTrue(TEXT("Delivery.bRefreshesWindow"), D.Delivery.bRefreshesWindow);
-		TestEqual(TEXT("DeliveryRuleFailedScale"), D.DeliveryRuleFailedScale, 0.5f, 1e-6f);
+		if (TestEqual(TEXT("DriftLevelPoints count"), D.DriftLevelPoints.Num(), 3))
+		{
+			TestEqual(TEXT("DriftLevelPoints level 1"), D.DriftLevelPoints[0], 500.f, 1e-6f);
+			TestEqual(TEXT("DriftLevelPoints level 2"), D.DriftLevelPoints[1], 1000.f, 1e-6f);
+			TestEqual(TEXT("DriftLevelPoints level 3"), D.DriftLevelPoints[2], 3000.f, 1e-6f);
+		}
+		TestEqual(TEXT("DriftMultStep"), D.DriftMultStep, 0.25f, 1e-6f);
+		TestEqual(TEXT("DeliveryLooseCargo.BasePoints"), D.DeliveryLooseCargo.BasePoints, 1000.f, 1e-6f);
+		TestEqual(TEXT("DeliveryLooseCargo.MultStep"), D.DeliveryLooseCargo.MultStep, 0.25f, 1e-6f);
+		TestTrue(TEXT("DeliveryLooseCargo.bRefreshesWindow"), D.DeliveryLooseCargo.bRefreshesWindow);
+		TestEqual(TEXT("DeliverySpecialOrder.BasePoints"), D.DeliverySpecialOrder.BasePoints, 30000.f, 1e-6f);
+		TestEqual(TEXT("DeliverySpecialOrder.MultStep"), D.DeliverySpecialOrder.MultStep, 1.5f, 1e-6f);
+		TestTrue(TEXT("DeliverySpecialOrder.bRefreshesWindow"), D.DeliverySpecialOrder.bRefreshesWindow);
+		TestEqual(TEXT("DeliveryFailedScale"), D.DeliveryFailedScale, 0.75f, 1e-6f);
+		TestEqual(TEXT("DeliveryPerfectScale"), D.DeliveryPerfectScale, 2.f, 1e-6f);
 		TestEqual(TEXT("NearMissClearanceM"), D.NearMissClearanceM, 3.f, 1e-6f);
 		TestEqual(TEXT("NearMissRearmScale"), D.NearMissRearmScale, 1.5f, 1e-6f);
 		TestEqual(TEXT("NearMissMinSpeed"), D.NearMissMinSpeed, 30.f, 1e-6f);
@@ -209,75 +217,125 @@ void FScoreComboRulesSpec::Define()
 		const FScoreEvent First = ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::Delivery, false, P);
 		const FScoreEvent Second = ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::Delivery, false, P);
 
-		TestEqual(TEXT("first base"), First.Base, 400.f, 1e-6f);
+		TestEqual(TEXT("first base"), First.Base, 1000.f, 1e-6f);
 		TestEqual(TEXT("first chain"), First.Chain, 1);
-		TestEqual(TEXT("second base"), Second.Base, 800.f, 1e-6f);
+		TestEqual(TEXT("second base: the chain count no longer raises it"), Second.Base, 1000.f, 1e-6f);
 		TestEqual(TEXT("second chain"), Second.Chain, 2);
 		TestEqualSensitive(TEXT("delivery label"), First.Label, FString(TEXT("納品")));
-		TestEqual(TEXT("pool"), State.Pool, 1200.0, 1e-9);
-		TestEqual(TEXT("mult"), State.Mult, 2.f, 1e-6f);
+		TestTrue(TEXT("a debug delivery is loose cargo"), First.bLooseCargo);
+		TestEqual(TEXT("pool"), State.Pool, 2000.0, 1e-9);
+		TestEqual(TEXT("mult"), State.Mult, 1.5f, 1e-6f);
 
 		const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
 		TestTrue(TEXT("settled"), Settled.IsSet());
 		if (Settled.IsSet())
 		{
-			TestEqual(TEXT("score"), Settled->Score, 2400.0, 1e-9);
+			TestEqual(TEXT("score"), Settled->Score, 3000.0, 1e-9);
 		}
 		TestEqual(TEXT("chain cleared"), State.ChainCount, 0);
 	});
 
-	It("emits one drift at its end", [this]()
+	Describe("drift charge levels", [this]()
 	{
-		FScoreComboState State;
-		FScoreStepInput Input = MakeInput();
-		Input.SpeedMs = 20.f;
-		Input.bDrifting = true;
-		ScoreCombo::Step(State, Input, 0.5f, P);
-		ScoreCombo::Step(State, Input, 0.5f, P);
-		TestEqual(TEXT("no pool while drifting"), State.Pool, 0.0, 1e-9);
-		TestEqual(TEXT("drift time"), State.DriftSeconds, 1.f, 1e-5f);
-		TestTrue(TEXT("drift active"), State.bDriftActive);
-
-		Input.bDrifting = false;
-		const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
-		if (TestEqual(TEXT("one drift event"), Frame.Events.Num(), 1))
+		It("pays each level once when it is reached, with a multiplier step each", [this]()
 		{
-			ExpectEventKind(TEXT("drift kind"), Frame.Events[0].Kind, ESKKBScoreEventKind::Drift);
-			TestEqual(TEXT("drift base"), Frame.Events[0].Base, 50.f, 1e-6f);
-			TestEqualSensitive(TEXT("drift label"), Frame.Events[0].Label, FString(TEXT("ドリフト")));
-		}
-		TestEqual(TEXT("pool"), State.Pool, 50.0, 1e-9);
-		TestEqual(TEXT("drift time cleared"), State.DriftSeconds, 0.f, 1e-9f);
-		TestEqual(TEXT("mult"), State.Mult, 1.25f, 1e-6f);
-		TestFalse(TEXT("drift inactive"), State.bDriftActive);
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.SpeedMs = 20.f;
+			Input.bDrifting = true;
 
-		FScoreComboState Short;
-		FScoreStepInput ShortInput = MakeInput();
-		ShortInput.bDrifting = true;
-		ScoreCombo::Step(Short, ShortInput, 0.009f, P);
-		ShortInput.bDrifting = false;
-		const FScoreFrame ShortFrame = ScoreCombo::Step(Short, ShortInput, 1.f / 60.f, P);
-		TestEqual(TEXT("a drift under half a point emits nothing"), ShortFrame.Events.Num(), 0);
-		TestEqual(TEXT("short drift time cleared"), Short.DriftSeconds, 0.f, 1e-9f);
-		TestEqual(TEXT("short drift pool"), Short.Pool, 0.0, 1e-9);
+			Input.DriftLevel = 0;
+			TestEqual(TEXT("no level, no event"), ScoreCombo::Step(State, Input, 0.5f, P).Events.Num(), 0);
+
+			Input.DriftLevel = 1;
+			const FScoreFrame Level1 = ScoreCombo::Step(State, Input, 0.5f, P);
+			if (TestEqual(TEXT("level 1 pays"), Level1.Events.Num(), 1))
+			{
+				ExpectEventKind(TEXT("drift kind"), Level1.Events[0].Kind, ESKKBScoreEventKind::Drift);
+				TestEqual(TEXT("level 1 base"), Level1.Events[0].Base, 500.f, 1e-6f);
+				TestEqualSensitive(TEXT("drift label"), Level1.Events[0].Label, FString(TEXT("ドリフト")));
+			}
+			TestEqual(TEXT("holding level 1 pays nothing more"), ScoreCombo::Step(State, Input, 0.5f, P).Events.Num(), 0);
+
+			Input.DriftLevel = 2;
+			const FScoreFrame Level2 = ScoreCombo::Step(State, Input, 0.5f, P);
+			if (TestEqual(TEXT("level 2 pays"), Level2.Events.Num(), 1))
+			{
+				TestEqual(TEXT("level 2 base"), Level2.Events[0].Base, 1000.f, 1e-6f);
+			}
+
+			Input.DriftLevel = 3;
+			const FScoreFrame Level3 = ScoreCombo::Step(State, Input, 0.5f, P);
+			if (TestEqual(TEXT("level 3 pays"), Level3.Events.Num(), 1))
+			{
+				TestEqual(TEXT("level 3 base"), Level3.Events[0].Base, 3000.f, 1e-6f);
+			}
+			TestEqual(TEXT("holding the top level pays nothing more"), ScoreCombo::Step(State, Input, 2.f, P).Events.Num(), 0);
+			TestEqual(TEXT("one full drift is 4500"), State.Pool, 4500.0, 1e-9);
+			TestEqual(TEXT("three steps of 0.25"), State.Mult, 1.75f, 1e-6f);
+		});
+
+		It("pays every level a step crossed, and nothing for a release", [this]()
+		{
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.bDrifting = true;
+			Input.DriftLevel = 3;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
+			if (TestEqual(TEXT("three events"), Frame.Events.Num(), 3))
+			{
+				TestEqual(TEXT("level 1"), Frame.Events[0].Base, 500.f, 1e-6f);
+				TestEqual(TEXT("level 2"), Frame.Events[1].Base, 1000.f, 1e-6f);
+				TestEqual(TEXT("level 3"), Frame.Events[2].Base, 3000.f, 1e-6f);
+			}
+
+			Input.bDrifting = false;
+			Input.DriftLevel = 0;
+			TestEqual(TEXT("the release pays nothing"), ScoreCombo::Step(State, Input, 1.f / 60.f, P).Events.Num(), 0);
+			TestEqual(TEXT("levels paid reset"), State.DriftLevelsPaid, 0);
+
+			Input.bDrifting = true;
+			Input.DriftLevel = 1;
+			TestEqual(TEXT("a new drift pays level 1 again"), ScoreCombo::Step(State, Input, 1.f / 60.f, P).Events.Num(), 1);
+		});
+
+		It("pays nothing for a drift that never reaches level 1", [this]()
+		{
+			FScoreComboState State;
+			FScoreStepInput Input = MakeInput();
+			Input.bDrifting = true;
+			ScoreCombo::Step(State, Input, 0.4f, P);
+			Input.bDrifting = false;
+			TestEqual(TEXT("no event"), ScoreCombo::Step(State, Input, 1.f / 60.f, P).Events.Num(), 0);
+			TestEqual(TEXT("pool"), State.Pool, 0.0, 1e-9);
+		});
 	});
 
-	It("rounds half up", [this]()
+	It("floors the payout once at the settle", [this]()
 	{
 		FScoreComboState State;
-		FScoreStepInput Input = MakeInput();
-		Input.bDrifting = true;
-		ScoreCombo::Step(State, Input, 1.f, P);
-		Input.bDrifting = false;
-		ScoreCombo::Step(State, Input, 1.f / 60.f, P);
-		TestEqual(TEXT("pool"), State.Pool, 50.0, 1e-9);
-		TestEqual(TEXT("mult"), State.Mult, 1.25f, 1e-6f);
+		State.bComboActive = true;
+		State.Pool = 1001.0;
+		State.Mult = 1.25f;
 
 		const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
 		TestTrue(TEXT("settled"), Settled.IsSet());
 		if (Settled.IsSet())
 		{
-			TestEqual(TEXT("62.5 rounds to 63"), Settled->Score, 63.0, 1e-9);
+			TestEqual(TEXT("1251.25 floors to 1251"), Settled->Score, 1251.0, 1e-9);
+		}
+
+		FScoreComboState Tenths;
+		FScoreFrame TenthsFrame;
+		for (int32 Index = 0; Index < 10; ++Index)
+		{
+			ScoreCombo::ApplyEvent(Tenths, TenthsFrame, ESKKBScoreEventKind::SharpTurn, FString(), 200.f,
+				FSKKBScoreEventParams(200.f, 0.10f, true), 0, P);
+		}
+		const TOptional<FScoreSettle> TenthsSettled = ScoreCombo::Settle(Tenths, ESKKBSettleKind::Auto, P);
+		if (TestTrue(TEXT("tenths settled"), TenthsSettled.IsSet()))
+		{
+			TestEqual(TEXT("2000 x 2.0 stays 4000 although 0.10 is not exact in a float"), TenthsSettled->Score, 4000.0, 1e-9);
 		}
 	});
 
@@ -383,9 +441,9 @@ void FScoreComboRulesSpec::Define()
 				ScoreCombo::Settle(RecordMatchState, ESKKBSettleKind::MatchEnd, P);
 			if (TestTrue(TEXT("the match end settle is set"), RecordSettled.IsSet()))
 			{
-				TestEqual(TEXT("1200 x 2"), RecordSettled->Score, 2400.0, 1e-9);
+				TestEqual(TEXT("2000 x 1.5"), RecordSettled->Score, 3000.0, 1e-9);
 			}
-			TestEqual(TEXT("the match end raises the best"), RecordMatchState.BestSettleScore, 2400.0, 1e-9);
+			TestEqual(TEXT("the match end raises the best"), RecordMatchState.BestSettleScore, 3000.0, 1e-9);
 		});
 
 		It("clears on reset", [this]()
@@ -501,76 +559,168 @@ void FScoreComboRulesSpec::Define()
 		TestEqual(TEXT("a closed combo does not settle"), Again.Settles.Num(), 0);
 	});
 
-	It("scales a delivery's base by its cargo scale and rule penalty, chain and multiplier as usual", [this]()
+	Describe("special order delivery", [this]()
 	{
-		FScoreComboState State;
-		FScoreStepInput First = MakeInput();
-		First.Deliveries = OneDelivery;
-		ScoreCombo::Step(State, First, 1.f / 60.f, P);
-
-		const TArray<FScoreDelivery> FailedFrozen = { FScoreDelivery{ 1.5f, 0.5f, TEXT("冷凍便") } };
-		FScoreStepInput Second = MakeInput();
-		Second.Deliveries = FailedFrozen;
-		const FScoreFrame Frame = ScoreCombo::Step(State, Second, 1.f / 60.f, P);
-
-		if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+		It("scales the base by cargo type and outcome, and steps the multiplier by 1.5", [this]()
 		{
-			TestEqual(TEXT("base 400 x chain 2 x 1.5 x 0.5"), Frame.Events[0].Base, 600.f, 1e-3f);
-			TestEqual(TEXT("chain still grows"), Frame.Events[0].Chain, 2);
-			TestEqual(TEXT("penalty recorded"), Frame.Events[0].PenaltyScale, 0.5f, 1e-6f);
-			TestEqual(TEXT("scale 2 x 1.5 x 0.5"), Frame.Events[0].Scale, 1.5f, 1e-6f);
-			TestEqual(TEXT("multiplier steps as usual"), Frame.Events[0].MultAfter, 2.f, 1e-6f);
-			TestEqualSensitive(TEXT("label names the cargo"), Frame.Events[0].Label, FString(TEXT("納品：冷凍便")));
-		}
-	});
+			FScoreComboState State;
+			FScoreDelivery FailedFrozen;
+			FailedFrozen.bLooseCargo = false;
+			FailedFrozen.CargoScale = 1.5f;
+			FailedFrozen.CargoName = TEXT("冷凍便");
+			FailedFrozen.Outcome = EDeliveryOutcome::Failed;
+			const TArray<FScoreDelivery> Deliveries = { FailedFrozen };
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = Deliveries;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
 
-	It("records a delivery's combined scale: base points times scale is its base", [this]()
-	{
-		FScoreComboState State;
-		FScoreStepInput First = MakeInput();
-		First.Deliveries = OneDelivery;
-		ScoreCombo::Step(State, First, 1.f / 60.f, P);
-		ScoreCombo::Step(State, First, 1.f / 60.f, P);
+			if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+			{
+				TestEqual(TEXT("base 30000 x 1.5 x 0.75"), Frame.Events[0].Base, 33750.f, 1e-2f);
+				TestEqual(TEXT("outcome scale"), Frame.Events[0].OutcomeScale, 0.75f, 1e-6f);
+				TestEqual(TEXT("scale 1.5 x 0.75"), Frame.Events[0].Scale, 1.125f, 1e-6f);
+				TestEqual(TEXT("multiplier steps by 1.5"), Frame.Events[0].MultAfter, 2.5f, 1e-6f);
+				TestEqual(TEXT("multiplier gain"), Frame.Events[0].MultGain, 1.5f, 1e-6f);
+				TestFalse(TEXT("not loose cargo"), Frame.Events[0].bLooseCargo);
+				TestEqualSensitive(TEXT("label names the cargo"), Frame.Events[0].Label, FString(TEXT("納品：冷凍便")));
+			}
+		});
 
-		const TArray<FScoreDelivery> FailedGate = { FScoreDelivery{ 1.f, 0.5f, FString(), 2.f } };
-		FScoreStepInput Third = MakeInput();
-		Third.Deliveries = FailedGate;
-		const FScoreFrame Frame = ScoreCombo::Step(State, Third, 1.f / 60.f, P);
-
-		if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+		It("passes a delivery's outcome on to its event", [this]()
 		{
-			TestEqual(TEXT("scale chain 3 x gate 2 x penalty 0.5"), Frame.Events[0].Scale, 3.f, 1e-6f);
-			TestEqual(TEXT("base unchanged: 400 x 3"), Frame.Events[0].Base, 1200.f, 1e-3f);
-			TestEqual(TEXT("base points"), Frame.Events[0].Base / Frame.Events[0].Scale, 400.f, 1e-3f);
-		}
-	});
+			FScoreComboState State;
+			FScoreDelivery Failed;
+			Failed.bLooseCargo = false;
+			Failed.Outcome = EDeliveryOutcome::Failed;
+			FScoreDelivery Perfect;
+			Perfect.bLooseCargo = false;
+			Perfect.Outcome = EDeliveryOutcome::Perfect;
+			FScoreDelivery Normal;
+			Normal.bLooseCargo = false;
+			const TArray<FScoreDelivery> Deliveries = { Failed, Perfect, Normal };
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = Deliveries;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
 
-	It("passes a delivery's outcome on to its event", [this]()
-	{
-		FScoreComboState State;
-		FScoreDelivery Failed;
-		Failed.Outcome = EDeliveryOutcome::Failed;
-		FScoreDelivery Perfect;
-		Perfect.Outcome = EDeliveryOutcome::Perfect;
-		const TArray<FScoreDelivery> Deliveries = { Failed, Perfect, FScoreDelivery() };
-		FScoreStepInput Input = MakeInput();
-		Input.Deliveries = Deliveries;
-		const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
+			if (TestEqual(TEXT("three events"), Frame.Events.Num(), 3))
+			{
+				TestTrue(TEXT("failed"), Frame.Events[0].Outcome == EDeliveryOutcome::Failed);
+				TestEqual(TEXT("failed base"), Frame.Events[0].Base, 22500.f, 1e-2f);
+				TestTrue(TEXT("perfect"), Frame.Events[1].Outcome == EDeliveryOutcome::Perfect);
+				TestEqual(TEXT("perfect base"), Frame.Events[1].Base, 60000.f, 1e-2f);
+				TestTrue(TEXT("normal"), Frame.Events[2].Outcome == EDeliveryOutcome::Normal);
+				TestEqual(TEXT("normal base"), Frame.Events[2].Base, 30000.f, 1e-2f);
+			}
+		});
 
-		if (TestEqual(TEXT("three events"), Frame.Events.Num(), 3))
+		It("a failed order that also crossed a gate pays only the failed scale", [this]()
 		{
-			TestTrue(TEXT("failed"), Frame.Events[0].Outcome == EDeliveryOutcome::Failed);
-			TestTrue(TEXT("perfect"), Frame.Events[1].Outcome == EDeliveryOutcome::Perfect);
-			TestTrue(TEXT("normal"), Frame.Events[2].Outcome == EDeliveryOutcome::Normal);
-		}
+			FScoreComboState State;
+			FScoreDelivery FailedAndGate;
+			FailedAndGate.bLooseCargo = false;
+			FailedAndGate.Outcome = EDeliveryOutcome::Failed;
+			const TArray<FScoreDelivery> Deliveries = { FailedAndGate };
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = Deliveries;
+			const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
+
+			if (TestEqual(TEXT("one event"), Frame.Events.Num(), 1))
+			{
+				TestEqual(TEXT("30000 x 0.75"), Frame.Events[0].Base, 22500.f, 1e-2f);
+			}
+		});
+
+		It("six loose cargo and a perfect frozen order in one chain pay 384,000 in any order", [this]()
+		{
+			FScoreDelivery PerfectFrozen;
+			PerfectFrozen.bLooseCargo = false;
+			PerfectFrozen.CargoScale = 1.5f;
+			PerfectFrozen.Outcome = EDeliveryOutcome::Perfect;
+			const FScoreDelivery Loose;
+
+			TArray<FScoreDelivery> OrderFirst = { PerfectFrozen };
+			TArray<FScoreDelivery> OrderLast;
+			for (int32 Index = 0; Index < 6; ++Index)
+			{
+				OrderFirst.Add(Loose);
+				OrderLast.Add(Loose);
+			}
+			OrderLast.Add(PerfectFrozen);
+
+			for (const TArray<FScoreDelivery>* Deliveries : { &OrderFirst, &OrderLast })
+			{
+				FScoreComboState State;
+				FScoreStepInput Input = MakeInput();
+				Input.Deliveries = *Deliveries;
+				ScoreCombo::Step(State, Input, 1.f / 60.f, P);
+				TestEqual(TEXT("pool 6,000 + 90,000"), State.Pool, 96000.0, 1e-3);
+				TestEqual(TEXT("mult 1 + 6 x 0.25 + 1.5 = 4"), State.Mult, 4.f, 1e-6f);
+				const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
+				if (TestTrue(TEXT("settled"), Settled.IsSet()))
+				{
+					TestEqual(TEXT("96,000 x 4"), Settled->Score, 384000.0, 1e-3);
+				}
+			}
+		});
+
+		It("splitting the same deliveries into two chains pays less", [this]()
+		{
+			FScoreDelivery PerfectOrder;
+			PerfectOrder.bLooseCargo = false;
+			PerfectOrder.CargoScale = 1.5f;
+			PerfectOrder.Outcome = EDeliveryOutcome::Perfect;
+
+			FScoreComboState State;
+			double Total = 0.0;
+			const TArray<FScoreDelivery> OrderOnly = { PerfectOrder };
+			FScoreStepInput OrderInput = MakeInput();
+			OrderInput.Deliveries = OrderOnly;
+			ScoreCombo::Step(State, OrderInput, 1.f / 60.f, P);
+			Total += ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P)->Score;
+
+			TArray<FScoreDelivery> SixLoose;
+			for (int32 Index = 0; Index < 6; ++Index)
+			{
+				SixLoose.Add(FScoreDelivery());
+			}
+			FScoreStepInput LooseInput = MakeInput();
+			LooseInput.Deliveries = SixLoose;
+			ScoreCombo::Step(State, LooseInput, 1.f / 60.f, P);
+			Total += ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P)->Score;
+
+			TestEqual(TEXT("90,000 x 2.5 + 6,000 x 2.5"), Total, 240000.0, 1e-3);
+		});
+
+		It("ten loose cargo in one chain pay 35,000", [this]()
+		{
+			FScoreComboState State;
+			TArray<FScoreDelivery> Ten;
+			for (int32 Index = 0; Index < 10; ++Index)
+			{
+				Ten.Add(FScoreDelivery());
+			}
+			FScoreStepInput Input = MakeInput();
+			Input.Deliveries = Ten;
+			ScoreCombo::Step(State, Input, 1.f / 60.f, P);
+			const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
+			if (TestTrue(TEXT("settled"), Settled.IsSet()))
+			{
+				TestEqual(TEXT("10,000 x 3.5"), Settled->Score, 35000.0, 1e-3);
+			}
+		});
 	});
 
 	It("labels a delivery with its own word in place of the default one", [this]()
 	{
 		FScoreComboState State;
-		FScoreDelivery Rush{ 1.f, 1.f, TEXT("Express") };
+		FScoreDelivery Rush;
+		Rush.bLooseCargo = false;
+		Rush.CargoName = TEXT("Express");
 		Rush.KindLabel = TEXT("Rushed");
-		const TArray<FScoreDelivery> Deliveries = { Rush, FScoreDelivery{ 1.f, 1.f, TEXT("Express") } };
+		FScoreDelivery Plain;
+		Plain.bLooseCargo = false;
+		Plain.CargoName = TEXT("Express");
+		const TArray<FScoreDelivery> Deliveries = { Rush, Plain };
 		FScoreStepInput Input = MakeInput();
 		Input.Deliveries = Deliveries;
 		const FScoreFrame Frame = ScoreCombo::Step(State, Input, 1.f / 60.f, P);
@@ -595,7 +745,7 @@ void FScoreComboRulesSpec::Define()
 		if (TestEqual(TEXT("one settle"), Frame.Settles.Num(), 1))
 		{
 			ExpectSettleKind(TEXT("interrupt settle"), Frame.Settles[0].Kind, ESKKBSettleKind::Interrupt);
-			TestEqual(TEXT("delivery then interrupt"), Frame.Settles[0].Score, 600.0, 1e-9);
+			TestEqual(TEXT("delivery then interrupt: 1000 x 1.25"), Frame.Settles[0].Score, 1250.0, 1e-9);
 		}
 	});
 
@@ -636,14 +786,14 @@ void FScoreComboRulesSpec::Define()
 		const FScoreFrame Frame = ScoreCombo::Step(State, Input, 0.02f, P);
 		TestEqual(TEXT("the delivery keeps the combo open"), Frame.Settles.Num(), 0);
 		TestEqual(TEXT("chain"), State.ChainCount, 2);
-		TestEqual(TEXT("pool"), State.Pool, 1200.0, 1e-9);
-		TestEqual(TEXT("mult"), State.Mult, 2.f, 1e-6f);
+		TestEqual(TEXT("pool"), State.Pool, 2000.0, 1e-9);
+		TestEqual(TEXT("mult"), State.Mult, 1.5f, 1e-6f);
 
 		const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::Auto, P);
 		TestTrue(TEXT("settled"), Settled.IsSet());
 		if (Settled.IsSet())
 		{
-			TestEqual(TEXT("score"), Settled->Score, 2400.0, 1e-9);
+			TestEqual(TEXT("score"), Settled->Score, 3000.0, 1e-9);
 		}
 	});
 
@@ -696,8 +846,10 @@ void FScoreComboRulesSpec::Define()
 		TestEqual(TEXT("timer"), State.ComboTimer, FreshState.ComboTimer, 1e-6f);
 		TestEqual(TEXT("combo active"), State.bComboActive, FreshState.bComboActive);
 		TestEqual(TEXT("chain"), State.ChainCount, FreshState.ChainCount);
-		TestEqual(TEXT("drift seconds"), State.DriftSeconds, FreshState.DriftSeconds, 1e-6f);
-		TestEqual(TEXT("drift active"), State.bDriftActive, FreshState.bDriftActive);
+		TestEqual(TEXT("drift levels paid"), State.DriftLevelsPaid, FreshState.DriftLevelsPaid);
+		TestEqual(TEXT("ride protection"), State.bRideProtected, FreshState.bRideProtected);
+		TestEqual(TEXT("start energy granted"), State.bRoundEnergyGranted, FreshState.bRoundEnergyGranted);
+		TestEqual(TEXT("afterburner lock"), State.bAfterburnerLocked, FreshState.bAfterburnerLocked);
 		TestEqual(TEXT("turn accumulation"), State.SharpTurnAccumDeg, FreshState.SharpTurnAccumDeg, 1e-6f);
 		TestEqual(TEXT("turn cooldown"), State.SharpTurnCooldown, FreshState.SharpTurnCooldown, 1e-6f);
 		TestEqual(TEXT("latch set"), State.LatchedBodyIds.Num(), 0);
@@ -756,17 +908,157 @@ void FScoreComboRulesSpec::Define()
 		}
 	});
 
+	Describe("round start energy and the afterburner gate", [this]()
+	{
+		It("gives a third of the energy cap once, with no score, combo or event", [this]()
+		{
+			FScoreComboState State;
+			ScoreCombo::GrantRoundStartEnergy(State, P);
+			TestEqual(TEXT("energy is a third of the cap"), State.Energy, 1000.0 / 3.0, 1e-9);
+			TestTrue(TEXT("granted"), State.bRoundEnergyGranted);
+			TestEqual(TEXT("no score"), State.TotalScore, 0.0, 1e-9);
+			TestFalse(TEXT("no combo"), State.bComboActive);
+			TestEqual(TEXT("no pool"), State.Pool, 0.0, 1e-9);
+
+			FSKKBScoreParams Defaults;
+			FScoreComboState Real;
+			ScoreCombo::GrantRoundStartEnergy(Real, Defaults);
+			TestEqual(TEXT("30,000 / 3"), Real.Energy, 10000.0, 1e-9);
+		});
+
+		It("holding the key through the intro never starts the afterburner", [this]()
+		{
+			FScoreComboState State;
+			TestFalse(TEXT("no energy yet: locked"), ScoreCombo::UpdateAfterburnerGate(State, true));
+			ScoreCombo::GrantRoundStartEnergy(State, P);
+			TestFalse(TEXT("energy granted but the key is still the old press"), ScoreCombo::UpdateAfterburnerGate(State, true));
+			TestFalse(TEXT("released"), ScoreCombo::UpdateAfterburnerGate(State, false));
+			TestTrue(TEXT("a new press starts it"), ScoreCombo::UpdateAfterburnerGate(State, true));
+			TestTrue(TEXT("holding keeps it"), ScoreCombo::UpdateAfterburnerGate(State, true));
+		});
+
+		It("empty energy turns it off and only a release and a new press at one point restarts it", [this]()
+		{
+			FScoreComboState State;
+			State.Energy = 50.0;
+			TestTrue(TEXT("starts on a press"), ScoreCombo::UpdateAfterburnerGate(State, true));
+
+			FScoreStepInput Burn = MakeInput();
+			Burn.bBurning = true;
+			ScoreCombo::Step(State, Burn, 1.f, P);
+			TestEqual(TEXT("energy ran out"), State.Energy, 0.0, 1e-9);
+			TestFalse(TEXT("held through the depletion: off"), ScoreCombo::UpdateAfterburnerGate(State, true));
+
+			State.Energy = 1.0;
+			TestFalse(TEXT("energy back but the key was never released"), ScoreCombo::UpdateAfterburnerGate(State, true));
+			TestFalse(TEXT("released"), ScoreCombo::UpdateAfterburnerGate(State, false));
+			TestTrue(TEXT("pressed again at one point"), ScoreCombo::UpdateAfterburnerGate(State, true));
+		});
+
+		It("a press with no energy does not unlock", [this]()
+		{
+			FScoreComboState State;
+			State.Energy = 0.0;
+			ScoreCombo::UpdateAfterburnerGate(State, false);
+			TestFalse(TEXT("pressed at zero"), ScoreCombo::UpdateAfterburnerGate(State, true));
+			State.Energy = 5.0;
+			TestFalse(TEXT("still held"), ScoreCombo::UpdateAfterburnerGate(State, true));
+		});
+
+		It("a respawn in the same round keeps the energy and the depleted state", [this]()
+		{
+			FScoreComboState State;
+			State.Energy = 0.0;
+			State.bAfterburnerLocked = true;
+			State.bAfterburnerKeyWasHeld = true;
+			State.bRoundEnergyGranted = true;
+			State.TotalScore = 500.0;
+			ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::NearMiss, false, P);
+			const double EnergyBefore = State.Energy;
+
+			ScoreCombo::ResetKeepingEnergyState(State);
+
+			TestEqual(TEXT("energy kept"), State.Energy, EnergyBefore, 1e-9);
+			TestTrue(TEXT("lock kept"), State.bAfterburnerLocked);
+			TestTrue(TEXT("key state kept"), State.bAfterburnerKeyWasHeld);
+			TestTrue(TEXT("granted kept"), State.bRoundEnergyGranted);
+			TestEqual(TEXT("score cleared"), State.TotalScore, 0.0, 1e-9);
+			TestEqual(TEXT("pool cleared"), State.Pool, 0.0, 1e-9);
+			TestFalse(TEXT("combo cleared"), State.bComboActive);
+		});
+	});
+
+	Describe("expressway ride protection", [this]()
+	{
+		It("holds the countdown while riding and gives 3 s on the exit", [this]()
+		{
+			FScoreComboState State;
+			ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::NearMiss, false, P);
+			ScoreCombo::Step(State, MakeInput(), 2.f, P);
+			TestEqual(TEXT("1 s left at the entry"), State.ComboTimer, 1.f, 1e-5f);
+
+			FScoreStepInput Riding = MakeInput();
+			Riding.bRiding = true;
+			for (int32 Second = 0; Second < 4; ++Second)
+			{
+				const FScoreFrame Frame = ScoreCombo::Step(State, Riding, 1.f, P);
+				TestEqual(TEXT("no settle while riding"), Frame.Settles.Num(), 0);
+			}
+			TestTrue(TEXT("still protected"), State.bRideProtected);
+			TestEqual(TEXT("the countdown stood still"), State.ComboTimer, 1.f, 1e-5f);
+
+			const FScoreFrame Exit = ScoreCombo::Step(State, MakeInput(), 1.f / 60.f, P);
+			TestEqual(TEXT("no settle on the exit"), Exit.Settles.Num(), 0);
+			TestEqual(TEXT("3 s on the exit"), State.ComboTimer, 3.f, 1e-5f);
+			TestFalse(TEXT("protection ends"), State.bRideProtected);
+
+			TestEqual(TEXT("2.9 s later still open"), ScoreCombo::Step(State, MakeInput(), 2.9f, P).Settles.Num(), 0);
+			TestEqual(TEXT("then it settles"), ScoreCombo::Step(State, MakeInput(), 0.2f, P).Settles.Num(), 1);
+		});
+
+		It("gives no protection without a chain at the entry", [this]()
+		{
+			FScoreComboState State;
+			FScoreStepInput Riding = MakeInput();
+			Riding.bRiding = true;
+			ScoreCombo::Step(State, Riding, 1.f / 60.f, P);
+			TestFalse(TEXT("nothing to protect"), State.bRideProtected);
+
+			ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::NearMiss, false, P);
+			ScoreCombo::Step(State, Riding, 1.f, P);
+			TestEqual(TEXT("a chain started mid-ride counts down normally"), State.ComboTimer, 2.f, 1e-5f);
+
+			ScoreCombo::Step(State, MakeInput(), 1.f / 60.f, P);
+			TestEqual(TEXT("the exit gives no new window"), State.ComboTimer, 2.f - 1.f / 60.f, 1e-4f);
+		});
+
+		It("a hit while protected settles, and the exit does not revive the pool", [this]()
+		{
+			FScoreComboState State;
+			ScoreCombo::EmitForDebug(State, ESKKBScoreEventKind::NearMiss, false, P);
+			FScoreStepInput Riding = MakeInput();
+			Riding.bRiding = true;
+			ScoreCombo::Step(State, Riding, 1.f, P);
+
+			Riding.bPlanetHit = true;
+			const FScoreFrame Hit = ScoreCombo::Step(State, Riding, 1.f / 60.f, P);
+			TestEqual(TEXT("the hit settles"), Hit.Settles.Num(), 1);
+			TestFalse(TEXT("combo closed"), State.bComboActive);
+
+			const FScoreFrame Exit = ScoreCombo::Step(State, MakeInput(), 1.f / 60.f, P);
+			TestEqual(TEXT("no second settle"), Exit.Settles.Num(), 0);
+			TestFalse(TEXT("combo stays closed"), State.bComboActive);
+			TestEqual(TEXT("timer stays empty"), State.ComboTimer, 0.f, 1e-6f);
+		});
+	});
+
 	It("keeps each event in rules order before a hit", [this]()
 	{
 		FScoreComboState State;
-		FScoreStepInput Drift = MakeInput();
-		Drift.SpeedMs = 20.f;
-		Drift.bDrifting = true;
-		ScoreCombo::Step(State, Drift, 0.5f, P);
-		TestTrue(TEXT("drifting"), State.bDriftActive);
-
 		FScoreStepInput Hit = MakeInput();
 		Hit.SpeedMs = 20.f;
+		Hit.bDrifting = true;
+		Hit.DriftLevel = 1;
 		Hit.TurnAmountDeg = 30.f;
 		Hit.TurnRateRatio = 1.f;
 		Hit.Deliveries = OneDelivery;
@@ -782,7 +1074,7 @@ void FScoreComboRulesSpec::Define()
 		if (TestEqual(TEXT("one settle"), Frame.Settles.Num(), 1))
 		{
 			ExpectSettleKind(TEXT("interrupt settle"), Frame.Settles[0].Kind, ESKKBSettleKind::Interrupt);
-			TestEqual(TEXT("the settle pays all three events"), Frame.Settles[0].Score, 1050.0, 1e-9);
+			TestEqual(TEXT("the settle pays all three events: 1600 x 1.75"), Frame.Settles[0].Score, 2800.0, 1e-9);
 		}
 	});
 }

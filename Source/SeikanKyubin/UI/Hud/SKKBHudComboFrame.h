@@ -15,6 +15,8 @@ struct SEIKANKYUBIN_API FSKKBHudComboFrame
 	float ComboTimeLeft = 0.f;
 	float ComboWindowSeconds = 0.f;
 	bool bComboActive = false;
+	/** An expressway ride holds the countdown still: the timer bar reads full. */
+	bool bProtected = false;
 
 	TArray<FHudEventLine> NewEvents;
 	TOptional<FHudSettle> Settle;

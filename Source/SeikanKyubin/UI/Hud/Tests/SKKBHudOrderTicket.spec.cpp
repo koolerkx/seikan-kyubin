@@ -27,11 +27,11 @@ BEGIN_DEFINE_SPEC(FSKKBHudOrderTicketSpec, "SKKB.Hud.OrderTicket",
 		return Frame;
 	}
 
-	static FSKKBHudOrderFrame Delivered(const TCHAR* CargoName, float Sum, EDeliveryOutcome Outcome = EDeliveryOutcome::Normal)
+	static FSKKBHudOrderFrame Delivered(const TCHAR* CargoName, double Sum, EDeliveryOutcome Outcome = EDeliveryOutcome::Normal)
 	{
 		FSKKBHudOrderFrame Frame;
 		Frame.bDelivered = true;
-		Frame.Settlement = FSKKBHudOrderSettlement{ Sum, Sum, 1.f, Outcome };
+		Frame.Settlement = FSKKBHudOrderSettlement{ Sum, static_cast<float>(Sum), 1.f, Outcome };
 		Frame.Content = FSKKBHudOrderContent{ FText::FromString(CargoName) };
 		return Frame;
 	}
@@ -186,7 +186,7 @@ void FSKKBHudOrderTicketSpec::Define()
 		TestEqual(TEXT("A's sticker kept"), Ticket->Txt_Done->GetText().ToString(), Ticket->DeliveredStatusText.ToString());
 		TestTrue(TEXT("A's sequence still plays"), SKKBHudOrderMotion::IsDeliveryPlaying(Ticket->ClockS, Ticket->Events, Ticket->Tuning));
 		TestTrue(TEXT("A's delivery time kept"), Ticket->Events.DeliverAt == FirstDeliverAt);
-		TestEqual(TEXT("A's sum kept"), Ticket->Events.Sum, 100.f);
+		TestEqual(TEXT("A's sum kept"), Ticket->Events.Sum, 100.0, 1e-9);
 		TestEqual(TEXT("A's cargo still shown"), Ticket->Content.CargoName.ToString(), FString(TEXT("A")));
 
 		const double SequenceEndS = SKKBHudOrderMotion::Timeline(Ticket->Events, Ticket->Tuning).End;
@@ -197,7 +197,7 @@ void FSKKBHudOrderTicketSpec::Define()
 		Step(*Ticket, FSKKBHudOrderFrame());
 		TestTrue(TEXT("B picks up after A's end"), Ticket->Events.PickupAt.IsSet() && *Ticket->Events.PickupAt >= SequenceEndS);
 		TestTrue(TEXT("B delivers"), Ticket->Events.DeliverAt.IsSet());
-		TestEqual(TEXT("B's sum"), Ticket->Events.Sum, 200.f);
+		TestEqual(TEXT("B's sum"), Ticket->Events.Sum, 200.0, 1e-9);
 		TestEqual(TEXT("B's sticker"), Ticket->Txt_Done->GetText().ToString(), Ticket->FailedStickerText.ToString());
 		TestEqual(TEXT("B's cargo shown"), Ticket->Content.CargoName.ToString(), FString(TEXT("B")));
 	});

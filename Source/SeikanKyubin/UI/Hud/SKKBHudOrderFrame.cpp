@@ -44,7 +44,8 @@ TOptional<FSKKBHudOrderSettlement> SKKBHudOrder::AddDeliveries(const FSKKBScoreD
 {
 	for (const FSKKBScoreNotice& Notice : Drain.Notices)
 	{
-		if (Notice.Type == FSKKBScoreNotice::EType::Event && Notice.Event.Kind == ESKKBScoreEventKind::Delivery)
+		if (Notice.Type == FSKKBScoreNotice::EType::Event && Notice.Event.Kind == ESKKBScoreEventKind::Delivery
+			&& !Notice.Event.bLooseCargo)
 		{
 			FSKKBHudOrderSettlement& Settlement = Seen.IsSet() ? Seen.GetValue() : Seen.Emplace();
 			Settlement.Sum += Notice.Event.Base;

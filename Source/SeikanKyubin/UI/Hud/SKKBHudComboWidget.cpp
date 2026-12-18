@@ -84,7 +84,7 @@ void USKKBHudComboWidget::ApplyFrame(const FSKKBHudComboFrame& Frame, float Delt
 	}
 	if (Frame.Settle)
 	{
-		Combo.Settle(Frame.Settle->Score, Frame.Settle->bInterrupt);
+		Combo.Settle(static_cast<float>(Frame.Settle->Score), Frame.Settle->bInterrupt);
 	}
 	Combo.Update(DeltaSeconds, 0.f, static_cast<float>(Frame.Pool), Frame.Mult);
 
@@ -124,8 +124,9 @@ void USKKBHudComboWidget::HideTimer()
 
 void USKKBHudComboWidget::ApplyTimer(const FSKKBHudComboFrame& Frame, float DeltaSeconds)
 {
-	TimerBar.Advance(SKKBHudCombo::TimerRatio(Frame.ComboTimeLeft, Frame.ComboWindowSeconds), DeltaSeconds, TrueRiseSeconds, DelayedRiseSeconds);
-	const float Alpha = Combo.TimerAlpha(Frame.ComboTimeLeft);
+	const float TimeLeft = Frame.bProtected ? Frame.ComboWindowSeconds : Frame.ComboTimeLeft;
+	TimerBar.Advance(SKKBHudCombo::TimerRatio(TimeLeft, Frame.ComboWindowSeconds), DeltaSeconds, TrueRiseSeconds, DelayedRiseSeconds);
+	const float Alpha = Combo.TimerAlpha(TimeLeft);
 	const auto ShowFill = [this, Alpha](USizeBox& Clip, float Ratio)
 	{
 		Clip.SetVisibility(Ratio > 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);

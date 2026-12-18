@@ -94,8 +94,8 @@ void FSKKBScoreCommandsSpec::Define()
 		TestTrue(TEXT("the delivery command ran"), Run(TEXT("skkb.ScoreEvent delivery"), DeliveryOutput));
 		const FSKKBScoreSnapshot AfterDelivery = Component->GetSnapshot();
 		TestEqual(TEXT("one event"), AfterDelivery.EventCount, 1);
-		TestEqual(TEXT("the delivery base"), AfterDelivery.Pool, 400.0, 1e-6);
-		TestEqual(TEXT("the delivery's mult step"), AfterDelivery.Mult, 1.5f, 1e-4f);
+		TestEqual(TEXT("the delivery base"), AfterDelivery.Pool, 1000.0, 1e-6);
+		TestEqual(TEXT("the delivery's mult step"), AfterDelivery.Mult, 1.25f, 1e-4f);
 		TestEqual(TEXT("the first chain"), AfterDelivery.ChainCount, 1);
 		TestTrue(TEXT("the delivery opens the combo"), AfterDelivery.bComboActive);
 
@@ -103,8 +103,8 @@ void FSKKBScoreCommandsSpec::Define()
 		TestTrue(TEXT("the near-miss command ran"), Run(TEXT("skkb.ScoreEvent nearMiss"), NearMissOutput));
 		const FSKKBScoreSnapshot AfterNearMiss = Component->GetSnapshot();
 		TestEqual(TEXT("two events"), AfterNearMiss.EventCount, 2);
-		TestEqual(TEXT("the near-miss base"), AfterNearMiss.Pool, 600.0, 1e-6);
-		TestEqual(TEXT("the near-miss's mult step"), AfterNearMiss.Mult, 1.75f, 1e-4f);
+		TestEqual(TEXT("the near-miss base"), AfterNearMiss.Pool, 1200.0, 1e-6);
+		TestEqual(TEXT("the near-miss's mult step"), AfterNearMiss.Mult, 1.5f, 1e-4f);
 
 		FStringOutputDevice SharpTurnOutput;
 		TestTrue(TEXT("the sharp-turn command ran"), Run(TEXT("skkb.ScoreEvent sharpTurn"), SharpTurnOutput));
@@ -115,10 +115,10 @@ void FSKKBScoreCommandsSpec::Define()
 		TestEqual(TEXT("the debug events' bases"), Listener->EventBases.Num(), 4);
 		if (Listener->EventBases.Num() == 4)
 		{
-			TestEqual(TEXT("the delivery base is its parameter"), Listener->EventBases[0], 400.f, 1e-4f);
+			TestEqual(TEXT("the delivery base is its parameter"), Listener->EventBases[0], 1000.f, 1e-4f);
 			TestEqual(TEXT("the near-miss base is its parameter"), Listener->EventBases[1], 200.f, 1e-4f);
 			TestEqual(TEXT("the sharp-turn base is its parameter"), Listener->EventBases[2], 100.f, 1e-4f);
-			TestEqual(TEXT("the drift base is its parameter"), Listener->EventBases[3], 50.f, 1e-4f);
+			TestEqual(TEXT("the drift base is its level 1 points"), Listener->EventBases[3], 500.f, 1e-4f);
 		}
 	});
 
@@ -136,12 +136,12 @@ void FSKKBScoreCommandsSpec::Define()
 		const FSKKBScoreSnapshot Snapshot = Component->GetSnapshot();
 		TestEqual(TEXT("two deliveries"), Snapshot.EventCount, 2);
 		TestEqual(TEXT("the chain is 2"), Snapshot.ChainCount, 2);
-		TestEqual(TEXT("400 then 800 in the pool"), Snapshot.Pool, 1200.0, 1e-6);
-		TestEqual(TEXT("two mult steps"), Snapshot.Mult, 2.f, 1e-4f);
+		TestEqual(TEXT("1000 then 1000 in the pool"), Snapshot.Pool, 2000.0, 1e-6);
+		TestEqual(TEXT("two mult steps"), Snapshot.Mult, 1.5f, 1e-4f);
 		if (TestEqual(TEXT("two recorded events"), Listener->EventBases.Num(), 2))
 		{
-			TestEqual(TEXT("the first delivery is 400"), Listener->EventBases[0], 400.f, 1e-4f);
-			TestEqual(TEXT("the second delivery is 800"), Listener->EventBases[1], 800.f, 1e-4f);
+			TestEqual(TEXT("the first delivery is 1000"), Listener->EventBases[0], 1000.f, 1e-4f);
+			TestEqual(TEXT("the second delivery is 1000"), Listener->EventBases[1], 1000.f, 1e-4f);
 			TestEqual(TEXT("the first chain"), Listener->EventChains[0], 1);
 			TestEqual(TEXT("the second chain"), Listener->EventChains[1], 2);
 		}
@@ -162,14 +162,14 @@ void FSKKBScoreCommandsSpec::Define()
 		TestTrue(TEXT("the auto settle ran"), Run(TEXT("skkb.ScoreSettle auto"), AutoOutput));
 		const FSKKBScoreSnapshot AfterAuto = Component->GetSnapshot();
 		TestFalse(TEXT("the combo is closed"), AfterAuto.bComboActive);
-		TestEqual(TEXT("1200 x 2.0 was paid out"), AfterAuto.TotalScore, 2400.0, 1e-6);
+		TestEqual(TEXT("2000 x 1.5 was paid out"), AfterAuto.TotalScore, 3000.0, 1e-6);
 		TestEqual(TEXT("the pool is empty"), AfterAuto.Pool, 0.0, 1e-6);
 		TestEqual(TEXT("the mult is back to 1"), AfterAuto.Mult, 1.f, 1e-4f);
 		TestEqual(TEXT("the chain is back to 0"), AfterAuto.ChainCount, 0);
 		TestEqual(TEXT("one settle"), AfterAuto.SettleCount, 1);
 		TestEqual(TEXT("the recorded settle kind"), Listener->CountSettles(ESKKBSettleKind::Auto), 1);
 		TestEqual(TEXT("the recorded payout"), Listener->SettleScores.Num() == 1 ? Listener->SettleScores[0] : -1.0,
-			2400.0, 1e-6);
+			3000.0, 1e-6);
 
 		// matchEnd and interrupt are the same command with another kind.
 		RunQuietly(TEXT("skkb.ScoreEvent nearMiss"));

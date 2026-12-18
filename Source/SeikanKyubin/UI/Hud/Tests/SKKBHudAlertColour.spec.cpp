@@ -84,7 +84,7 @@ void FSKKBHudAlertColourSpec::Define()
 		}
 		FSKKBHudComboFrame Frame;
 		Frame.Settle = FHudSettle();
-		Frame.Settle->Score = 100.f;
+		Frame.Settle->Score = 100.0;
 		Frame.Settle->bInterrupt = true;
 		Combo->ApplyFrame(Frame, 0.01f);
 		TestIsAlert(TEXT("ghost"), *Combo, TextColour(*Combo, TEXT("Txt_Ghost")));
@@ -106,7 +106,7 @@ void FSKKBHudAlertColourSpec::Define()
 			Ticket->ApplyFrame(Carrying, 10.f);
 			FSKKBHudOrderFrame Delivered;
 			Delivered.bDelivered = true;
-			Delivered.Settlement = FSKKBHudOrderSettlement{ 400.f, 400.f, 1.f, Outcome };
+			Delivered.Settlement = FSKKBHudOrderSettlement{ 400.0, 400.f, 1.f, Outcome };
 			Ticket->ApplyFrame(Delivered, 0.1f);
 			Ticket->ApplyFrame(FSKKBHudOrderFrame(), 2.2f);
 		};

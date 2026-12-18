@@ -21,13 +21,13 @@ namespace
 		return bNegative ? TEXT("-") + Out : Out;
 	}
 
-	int64 Floored(float Value)
+	int64 Floored(double Value)
 	{
-		return int64(FMath::FloorToDouble(double(Value)));
+		return int64(FMath::FloorToDouble(Value));
 	}
 }
 
-FString FHudFormat::Score(float Value)
+FString FHudFormat::Score(double Value)
 {
 	return Thousands(Floored(Value));
 }
@@ -38,7 +38,7 @@ FString FHudFormat::Mult(float Value)
 	return FString::Printf(TEXT("%.1f"), FMath::RoundToFloat(Value * 10.f) / 10.f);
 }
 
-FString FHudFormat::Ghost(float Value)
+FString FHudFormat::Ghost(double Value)
 {
 	return FString::Printf(TEXT("+%s"), *Thousands(Floored(Value)));
 }
@@ -46,10 +46,16 @@ FString FHudFormat::Ghost(float Value)
 FString FHudFormat::EventLine(const FHudEventLine& Line)
 {
 	const FString Base = FString::Printf(TEXT("+%s"), *Thousands(Floored(Line.Base)));
-	const FString Penalty = Line.PenaltyScale < 1.f ? FString::Printf(TEXT(" (×%s)"), *Mult(Line.PenaltyScale)) : FString();
-	if (Line.Kind == EHudEventKind::Delivery && Line.Chain >= 2)
+	if (Line.bLooseCargo)
 	{
-		return FString::Printf(TEXT("%s %s ×%d%s"), *Line.Label, *Base, Line.Chain, *Penalty);
+		return Line.Count >= 2
+			? FString::Printf(TEXT("%s ×%d %s"), *Line.Label, Line.Count, *Base)
+			: FString::Printf(TEXT("%s %s"), *Line.Label, *Base);
 	}
-	return FString::Printf(TEXT("%s %s%s"), *Line.Label, *Base, *Penalty);
+
+	const FString Outcome = Line.OutcomeScale != 1.f
+		? FString::Printf(TEXT(" (×%s)"), *FString::SanitizeFloat(Line.OutcomeScale, 0)) : FString();
+	const FString MultGain = Line.Kind == EHudEventKind::Delivery && Line.MultGain > 0.f
+		? FString::Printf(TEXT(" 倍率+%s"), *Mult(Line.MultGain)) : FString();
+	return FString::Printf(TEXT("%s %s%s%s"), *Line.Label, *Base, *Outcome, *MultGain);
 }

@@ -6,10 +6,14 @@
 #include "Delivery/Round/DeliveryTags.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Expressway/SKKBExpresswayRiderComponent.h"
+#include "FlightShipEvents.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameRound/GameRoundClockComponent.h"
 #include "Score/SKKBScoreCommands.h"
+#include "Ship/DriftCharge/SKKBDriftCharge.h"
 #include "Ship/SKKBShipPawn.h"
+#include "Ship/SKKBShipReasons.h"
 #include "Stellar/Planet.h"
 #include "Stellar/Star.h"
 
@@ -31,9 +35,10 @@ namespace
 		return TEXT("Unknown");
 	}
 
-	FScoreDelivery ScoreDeliveryOf(const FDeliveryFact& Fact, const FSKKBScoreParams& Params)
+	FScoreDelivery ScoreDeliveryOf(const FDeliveryFact& Fact)
 	{
 		FScoreDelivery Delivery;
+		Delivery.bLooseCargo = Fact.bLooseCargo;
 		Delivery.Outcome = Fact.GetOutcome();
 		if (const UCargoTypeDefinition* CargoType = Fact.CargoType.Get())
 		{
@@ -43,14 +48,6 @@ namespace
 			{
 				Delivery.KindLabel = Rule->Hud.DeliveryScoreLabel.ToString();
 			}
-		}
-		if (Fact.RuleResult == ECargoRuleResult::Failed)
-		{
-			Delivery.PenaltyScale = Params.DeliveryRuleFailedScale;
-		}
-		if (Fact.bPerfect)
-		{
-			Delivery.MethodScale = Params.GateDeliveryScoreScale;
 		}
 		return Delivery;
 	}
@@ -108,6 +105,7 @@ void USKKBScoreComponent::BeginPlay()
 	Ship->OnContact.AddDynamic(this, &USKKBScoreComponent::HandleContact);
 	Ship->OnDriftChanged.AddDynamic(this, &USKKBScoreComponent::HandleDriftChanged);
 	Ship->OnReset.AddDynamic(this, &USKKBScoreComponent::HandleReset);
+	BeforeCommandHandle = Ship->OnBeforeCommand.AddUObject(this, &USKKBScoreComponent::HandleBeforeCommand);
 
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
 	DeliveryEvents = GameState ? GameState->FindComponentByClass<UDeliveryEventsComponent>() : nullptr;
@@ -144,6 +142,7 @@ void USKKBScoreComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Ship->OnContact.RemoveDynamic(this, &USKKBScoreComponent::HandleContact);
 		Ship->OnDriftChanged.RemoveDynamic(this, &USKKBScoreComponent::HandleDriftChanged);
 		Ship->OnReset.RemoveDynamic(this, &USKKBScoreComponent::HandleReset);
+		Ship->OnBeforeCommand.Remove(BeforeCommandHandle);
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -165,6 +164,8 @@ void USKKBScoreComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	const FFlightTelemetry Telemetry = Ship->GetTelemetry();
 	Sample.SpeedMs = Telemetry.SpeedMs;
 	Sample.bAfterburner = Telemetry.bAfterburner;
+	Sample.DriftCharge = Telemetry.DriftCharge;
+	Sample.bRiding = Ship->ExpresswayRider && Ship->ExpresswayRider->GetRide() == ESKKBExpresswayRide::Riding;
 	Sample.RatesDeg = Telemetry.RatesDeg;
 
 	FFlightControlParams Control;
@@ -190,7 +191,7 @@ FSKKBScoreSnapshot USKKBScoreComponent::GetSnapshot() const
 
 void USKKBScoreComponent::NotifyDelivery()
 {
-	PendingDeliveries.Emplace();
+	PendingDeliveries.Emplace_GetRef().bLooseCargo = true;
 }
 
 void USKKBScoreComponent::NotifyDelivery(const FDeliveryFact& Fact)
@@ -216,7 +217,7 @@ void USKKBScoreComponent::SettleMatchEnd()
 
 	const FSKKBScoreParams Params = GetParams();
 	FScoreFrame Frame;
-	ScoreCombo::ApplyDeliveries(State, Frame, TakePendingDeliveries(Params), Params);
+	ScoreCombo::ApplyDeliveries(State, Frame, TakePendingDeliveries(), Params);
 	if (const TOptional<FScoreSettle> Settled = ScoreCombo::Settle(State, ESKKBSettleKind::MatchEnd, Params))
 	{
 		Frame.Settles.Add(*Settled);
@@ -348,6 +349,43 @@ void USKKBScoreComponent::HandleReset()
 	DoReset();
 }
 
+void USKKBScoreComponent::HandleBeforeCommand(float DeltaSeconds)
+{
+	ASKKBShipPawn* Ship = Cast<ASKKBShipPawn>(GetOwner());
+	if (!Ship)
+	{
+		return;
+	}
+
+	const bool bAllowed = UpdateAfterburnerGate(Ship->IsAfterburnerKeyHeld());
+	if (!bAllowed)
+	{
+		Ship->BlockInput(SKKBShipReasons::AfterburnerGate, static_cast<int32>(EFlightInputMask::Afterburner));
+		bAfterburnerBlocked = true;
+	}
+	else if (bAfterburnerBlocked)
+	{
+		Ship->UnblockInput(SKKBShipReasons::AfterburnerGate);
+		bAfterburnerBlocked = false;
+	}
+}
+
+bool USKKBScoreComponent::UpdateAfterburnerGate(bool bKeyHeld)
+{
+	GrantRoundStartEnergyIfDue();
+	const bool bAllowed = ScoreCombo::UpdateAfterburnerGate(State, bKeyHeld);
+	return bAllowed || !RoundClock.IsValid();
+}
+
+void USKKBScoreComponent::GrantRoundStartEnergyIfDue()
+{
+	const UGameRoundClockComponent* Clock = RoundClock.Get();
+	if (!State.bRoundEnergyGranted && Clock && Clock->IsInPlay())
+	{
+		ScoreCombo::GrantRoundStartEnergy(State, GetParams());
+	}
+}
+
 void USKKBScoreComponent::LoadTuning()
 {
 	Tuning = TuningAsset.LoadSynchronous();
@@ -377,6 +415,7 @@ void USKKBScoreComponent::StepWithSample(const FSKKBScoreSample& Sample, float D
 		return;
 	}
 
+	GrantRoundStartEnergyIfDue();
 	const FSKKBScoreParams Params = GetParams();
 
 	if (!bContactSinceLastStep)
@@ -398,6 +437,8 @@ void USKKBScoreComponent::StepWithSample(const FSKKBScoreSample& Sample, float D
 	Input.SpeedMs = Sample.SpeedMs;
 	Input.bBurning = Sample.bAfterburner;
 	Input.bDrifting = bDrifting;
+	Input.DriftLevel = bDrifting ? SKKBDriftCharge::LevelOf(Sample.DriftCharge) : 0;
+	Input.bRiding = Sample.bRiding;
 	Input.TurnAmountDeg =
 		static_cast<float>(FMath::Abs(Sample.RatesDeg.Z) + FMath::Abs(Sample.RatesDeg.Y)) * Dt;
 	const float YawRatio = Sample.TurnRateDeg > 0.f
@@ -407,7 +448,7 @@ void USKKBScoreComponent::StepWithSample(const FSKKBScoreSample& Sample, float D
 		? static_cast<float>(FMath::Abs(Sample.RatesDeg.Y)) / Sample.PitchRateDeg
 		: 0.f;
 	Input.TurnRateRatio = FMath::Max(YawRatio, PitchRatio);
-	const TArray<FScoreDelivery> Deliveries = TakePendingDeliveries(Params);
+	const TArray<FScoreDelivery> Deliveries = TakePendingDeliveries();
 	Input.Deliveries = Deliveries;
 	Input.bPlanetHit = bPendingPlanetHit;
 	bPendingPlanetHit = false;
@@ -443,12 +484,12 @@ void USKKBScoreComponent::StepWithSample(const FSKKBScoreSample& Sample, float D
 	Publish(Frame.Events, Frame.Settles);
 }
 
-TArray<FScoreDelivery> USKKBScoreComponent::TakePendingDeliveries(const FSKKBScoreParams& Params)
+TArray<FScoreDelivery> USKKBScoreComponent::TakePendingDeliveries()
 {
 	TArray<FScoreDelivery> Deliveries;
 	for (const FDeliveryFact& Fact : PendingDeliveries)
 	{
-		Deliveries.Add(ScoreDeliveryOf(Fact, Params));
+		Deliveries.Add(ScoreDeliveryOf(Fact));
 	}
 	PendingDeliveries.Reset();
 	return Deliveries;
@@ -480,6 +521,7 @@ FSKKBScoreSnapshot USKKBScoreComponent::MakeSnapshot() const
 	Snapshot.ComboTimeLeft = State.ComboTimer;
 	Snapshot.ComboWindowSeconds = Params.ComboWindowSeconds;
 	Snapshot.bComboActive = State.bComboActive;
+	Snapshot.bComboProtected = State.bComboActive && State.bRideProtected && State.bWasRiding;
 	Snapshot.ChainCount = State.ChainCount;
 	Snapshot.EventCount = EventCount;
 	Snapshot.SettleCount = SettleCount;
@@ -656,7 +698,15 @@ void USKKBScoreComponent::RunDeferred()
 
 void USKKBScoreComponent::DoReset()
 {
-	ScoreCombo::Reset(State);
+	const UGameRoundClockComponent* Clock = RoundClock.Get();
+	if (Clock && Clock->IsInPlay())
+	{
+		ScoreCombo::ResetKeepingEnergyState(State);
+	}
+	else
+	{
+		ScoreCombo::Reset(State);
+	}
 
 	PendingDeliveries.Reset();
 	PendingLatchIds.Reset();

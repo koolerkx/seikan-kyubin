@@ -106,23 +106,33 @@ struct SEIKANKYUBIN_API FHudComboTuning
 struct FHudEventLine
 {
 	FString Label;
+	/** The points the event added to the pool; a merged loose cargo line holds the sum of its shots. */
 	float Base = 0.f;
 	EHudEventKind Kind = EHudEventKind::Delivery;
+	/** The delivery's number in its combo; no longer shown. */
 	int32 Chain = 1;
-	/** Below 1 when a failed cargo requirement cut the points; Base already includes it. */
-	float PenaltyScale = 1.f;
+	/** A loose cargo shot: consecutive ones merge into one line. */
+	bool bLooseCargo = false;
+	/** How many loose cargo shots the line holds. */
+	int32 Count = 1;
+	/** A special order's outcome scale; 1 shows nothing. Base already includes it. */
+	float OutcomeScale = 1.f;
+	/** The multiplier the event really added; shown on a special order. */
+	float MultGain = 0.f;
 };
 
 /** A settle worth showing: the score that arrived, and whether a planet collision interrupted the combo. The score is paid either way. */
 struct FHudSettle
 {
-	float Score = 0.f;
+	double Score = 0.0;
 	bool bInterrupt = false;
 };
 
 /** One row of the score event list, with its own animation clock. */
 struct SEIKANKYUBIN_API FHudComboEvent
 {
+	/** What the row was made from, kept so a merged loose cargo shot can rewrite the text. */
+	FHudEventLine Source;
 	FString Text;
 	float Age = 0.f;
 
@@ -191,7 +201,8 @@ struct SEIKANKYUBIN_API FHudComboState
 
 	/**
 	 * Queues the line; Update shows one queued line every EventInterval. A line pushed while a ghost is up is
-	 * dropped: the next combo shows from its current state at the landing.
+	 * dropped: the next combo shows from its current state at the landing. A loose cargo line merges into the
+	 * newest loose cargo line, queued or shown, and adds its count and points.
 	 */
 	void Push(const FHudEventLine& Line);
 
@@ -226,6 +237,9 @@ struct SEIKANKYUBIN_API FHudComboState
 	float GhostShake() const;
 
 private:
+	/** True when Line was added to the newest queued or shown loose cargo line. */
+	bool MergeIntoLooseCargoLine(const FHudEventLine& Line);
+
 	/** Newest first; the fourth one pushes the oldest out without a fade. */
 	void ShowEvent(const FHudEventLine& Line);
 	void ShowNextPendingEvent(float Dt);

@@ -278,7 +278,7 @@ void USKKBHudOrderTicketWidget::ApplySum(const FSKKBHudOrderMotionFrame& Motion)
 	{
 		return;
 	}
-	const int32 ShownPoints = FMath::FloorToInt(FMath::RoundToInt(Events.Sum) * Motion.SumShare01);
+	const int64 ShownPoints = static_cast<int64>(FMath::FloorToDouble(FMath::RoundToDouble(Events.Sum) * Motion.SumShare01));
 	Txt_Sum->SetText(FText::FromString(TEXT("+") + FText::AsNumber(ShownPoints).ToString()));
 	// PlaceAtCorner reads the desired size, which follows the text only after a prepass.
 	Txt_Sum->ForceLayoutPrepass();

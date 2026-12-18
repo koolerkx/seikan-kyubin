@@ -28,6 +28,10 @@ struct FSKKBScoreSample
 	FVector ShipLocationCm = FVector::ZeroVector;
 	float SpeedMs = 0.f;
 	bool bAfterburner = false;
+	/** The ship's drift charge, 0..1. */
+	float DriftCharge = 0.f;
+	/** True while an expressway carries the ship. */
+	bool bRiding = false;
 	/** Body rates, deg/s: X = roll right, Y = pitch up, Z = yaw right. */
 	FVector RatesDeg = FVector::ZeroVector;
 	/** The yaw rate the control tuning reaches at full stick, deg/s. */
@@ -74,6 +78,10 @@ struct SEIKANKYUBIN_API FSKKBScoreSnapshot
 
 	UPROPERTY(BlueprintReadOnly, Category = "Score")
 	bool bComboActive = false;
+
+	/** True while an expressway ride holds the combo's countdown still. */
+	UPROPERTY(BlueprintReadOnly, Category = "Score")
+	bool bComboProtected = false;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Score")
 	int32 ChainCount = 0;
@@ -148,9 +156,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Score")
 	FSKKBScoreSnapshot GetSnapshot() const;
 
-	/** Counts one delivery without a fact; it is applied at the next step. */
+	/** Counts one loose cargo delivery; it is applied at the next step. */
 	UFUNCTION(BlueprintCallable, Category = "Score")
 	void NotifyDelivery();
+
+	/**
+	 * One frame of the afterburner gate, before the flight command is built: whether the afterburner may burn.
+	 * Without a round clock the world has no energy economy and the afterburner is always allowed.
+	 */
+	bool UpdateAfterburnerGate(bool bKeyHeld);
 
 	/** Counts one delivery that carries its fact; it is applied at the next step. */
 	void NotifyDelivery(const FDeliveryFact& Fact);
@@ -220,6 +234,12 @@ private:
 	UFUNCTION()
 	void HandleReset();
 
+	/** The ship's OnBeforeCommand: blocks or frees the afterburner input by the gate. */
+	void HandleBeforeCommand(float DeltaSeconds);
+
+	/** Gives the round its start energy at the first moment it plays. Nothing without a round clock or outside play. */
+	void GrantRoundStartEnergyIfDue();
+
 	/** Loads TuningAsset synchronously; a failed load logs one error and leaves Tuning null. */
 	void LoadTuning();
 
@@ -232,7 +252,7 @@ private:
 	/** Contacts and positions from the round opening would otherwise score or interrupt at the first step after it. */
 	void DropPendingInput();
 
-	TArray<FScoreDelivery> TakePendingDeliveries(const FSKKBScoreParams& Params);
+	TArray<FScoreDelivery> TakePendingDeliveries();
 
 	FSKKBScoreSnapshot MakeSnapshot() const;
 
@@ -283,6 +303,11 @@ private:
 	/** No step scores outside its round's play; its end settles the open combo. */
 	TWeakObjectPtr<UGameRoundClockComponent> RoundClock;
 	FDelegateHandle RoundEndedHandle;
+
+	FDelegateHandle BeforeCommandHandle;
+
+	/** True while this component holds the afterburner input block. */
+	bool bAfterburnerBlocked = false;
 
 	/** A planet contact that interrupts at the next step. */
 	bool bPendingPlanetHit = false;

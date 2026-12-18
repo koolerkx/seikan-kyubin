@@ -207,11 +207,11 @@ namespace SKKBTuningLayout
 		{
 			return { ScoreSharpTurnGroup, NAME_None };
 		}
-		if (Name == TEXT("Drift"))
+		if (Name.StartsWith(TEXT("Drift")))
 		{
 			return { ScoreDriftGroup, NAME_None };
 		}
-		if (Name.StartsWith(TEXT("Delivery")) || Name == TEXT("GateDeliveryScoreScale"))
+		if (Name.StartsWith(TEXT("Delivery")))
 		{
 			return { ScoreDeliveryGroup, NAME_None };
 		}

@@ -3,13 +3,17 @@
 `USKKBScoreComponent` lives on every SKKB ship (`ASKKBShipPawn::GetScoreComponent()`), ticks after the ship so
 it reads that frame's flight, and runs the score and combo rules of
 [issue #8](https://github.com/HAL-205-Mirai/seikan-kyubin/issues/8): flight income follows the speed tier (nothing
-under 5 m/s, then 5, 15, 40 and 60 points/s at 5, 50, 80 and 95 m/s) straight into the total and the energy (the same
-rate, less the afterburner's 110 points/s while it is lit); near misses (200, or 300 while the afterburner is lit,
-passing within 3 m of a body at 30 m/s or more), sharp turns (100 for 30 degrees at 75 % of the reachable turn rate,
-0.6 s cooldown), drifts (50 per second, paid once when the drift ends) and deliveries (400 times the chain count) add
-their base to the pool, the energy and the multiplier (1.00 to 5.00 in steps of 0.25, or 0.5 for a delivery) and open
-or refresh a 3 s combo window; when the window runs out, a planet is newly hit, or the match ends, the pool is paid
-out as `round(pool x mult)` into the total, the pool empties and the multiplier returns to 1. A new planet contact
+under 5 m/s, then 50, 150, 400 and 600 points/s at 5, 50, 80 and 95 m/s) straight into the total and the energy (the
+same rate, less the afterburner's 4,500 points/s while it is lit; the energy cap is 30,000); near misses (1,000, or
+1,500 while the afterburner is lit, passing within 3 m of a body at 30 m/s or more), sharp turns (200 for 30 degrees at
+75 % of the reachable turn rate, 0.6 s cooldown), drifts (500, 1,000 and 3,000, each paid once when the drift charge
+reaches its level) and deliveries (1,000 per loose cargo; 30,000 times the cargo factor and the outcome scale per special
+order) add their base to the pool, the energy and the multiplier (1.00 to 5.00; steps of 0.25, 0.10 for a sharp turn, 1.5
+for a special order) and open or refresh a 3 s combo window; when the window runs out, a planet is newly hit, or the
+match ends, the pool is paid out as `floor(pool x mult)` into the total, the pool empties and the multiplier returns
+to 1. A combo open when an expressway ride starts is protected while riding: the countdown stands still and the exit
+gives a full 3 s. A round starts with a third of the energy cap, and the afterburner needs a new key press after the
+energy ran out. A new planet contact
 interrupts the combo; `ResetTo` zeroes everything, total and energy included; and the rules themselves
 (`ScoreComboRules.*`, `ScoreNearMiss.cpp`) are plain functions with no UObject, world or HUD type, so they run and
 test without an engine world. The rules are a port of the prototype's `scoring.ts`. The issue has the tables; the
@@ -31,8 +35,8 @@ planets and tagged actors alike, are rescanned once a second.
 
 Two rules are knobs, deliberately numbers rather than code:
 
-- **The per-event rows.** `NearMiss`, `SharpTurn`, `Drift` and `Delivery` each carry `BasePoints`, `MultStep` and
-  `bRefreshesWindow`. Turning `SharpTurn.bRefreshesWindow` off, for example, makes a held turn stop renewing the
+- **The per-event rows.** `NearMiss`, `SharpTurn`, `DeliveryLooseCargo` and `DeliverySpecialOrder` each carry
+  `BasePoints`, `MultStep` and `bRefreshesWindow`; drifts have `DriftLevelPoints` and `DriftMultStep`. Turning `SharpTurn.bRefreshesWindow` off, for example, makes a held turn stop renewing the
   combo (the design's first feel experiment).
 - **`InterruptPayoutRatio`.** The share of the pool an interrupt settle pays, 1.0 by default. Lowering it makes a
   crash hurt more without touching the rules.
@@ -44,9 +48,10 @@ leader before it becomes the shipped value. Only one spec pins the C++ defaults;
 ## Deliveries (#14)
 
 Call `NotifyDelivery()` on the component — the Blueprint node is **Notify Delivery**. It only counts; the delivery is
-applied at the next step, where each one pays `Delivery.BasePoints x n` with `n` the running chain count (400, then
-800, ...), adds another `MultStep` and refreshes the window. The chain resets when the combo settles or the score
-resets.
+applied at the next step as one loose cargo, where each pays `DeliveryLooseCargo.BasePoints` (1,000), adds its
+`MultStep` and refreshes the window. A special order arrives as a `FDeliveryFact` and pays
+`DeliverySpecialOrder.BasePoints` times its cargo factor and its outcome scale (failed 0.75 wins over perfect 2). The
+chain count only numbers the events; it resets when the combo settles or the score resets.
 
 ```cpp
 if (USKKBScoreComponent* Score = Ship->GetScoreComponent())

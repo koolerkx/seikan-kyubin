@@ -64,29 +64,29 @@ struct SEIKANKYUBIN_API FSKKBScoreParams
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "1"))
 	float MultMax = 5.f;
 
-	/** Energy held at most, energy points. */
+	/** Energy held at most, energy points. The round starts with a third of it. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float EnergyMax = 1000.f;
+	float EnergyMax = 30000.f;
 
 	/** Energy spent per second while burning, energy points/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float AfterburnerEnergyCost = 110.f;
+	float AfterburnerEnergyCost = 4500.f;
 
 	/** Flight rate at the move tier, points/s (also energy points/s when not burning). */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float RateMove = 5.f;
+	float RateMove = 50.f;
 
 	/** Flight rate at the mid tier, points/s (also energy points/s when not burning). */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float RateMid = 15.f;
+	float RateMid = 150.f;
 
 	/** Flight rate at the high tier, points/s (also energy points/s when not burning). */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float RateHigh = 40.f;
+	float RateHigh = 400.f;
 
 	/** Flight rate at the burn tier, points/s (also energy points/s when not burning). */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float RateBurn = 60.f;
+	float RateBurn = 600.f;
 
 	/** Lowest speed of the move tier, m/s. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
@@ -106,31 +106,39 @@ struct SEIKANKYUBIN_API FSKKBScoreParams
 
 	/** Near miss: points, multiplier step and window refresh. */
 	UPROPERTY(EditAnywhere)
-	FSKKBScoreEventParams NearMiss{ 200.f, 0.25f, true };
+	FSKKBScoreEventParams NearMiss{ 1000.f, 0.25f, true };
 
 	/** Near miss while burning, points. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float NearMissBurnBase = 300.f;
+	float NearMissBurnBase = 1500.f;
 
 	/** Sharp turn: points, multiplier step and window refresh. */
 	UPROPERTY(EditAnywhere)
-	FSKKBScoreEventParams SharpTurn{ 100.f, 0.25f, true };
+	FSKKBScoreEventParams SharpTurn{ 200.f, 0.10f, true };
 
-	/** Drift: BasePoints is points per second of drift, plus its multiplier step and window refresh. */
-	UPROPERTY(EditAnywhere)
-	FSKKBScoreEventParams Drift{ 50.f, 0.25f, true };
-
-	/** Delivery: BasePoints is points times the chain count n, plus its multiplier step and window refresh. */
-	UPROPERTY(EditAnywhere)
-	FSKKBScoreEventParams Delivery{ 400.f, 0.5f, true };
-
-	/** Multiplies a delivery's base points when its cargo's rule failed (冷凍便 kept too slow), factor. */
-	UPROPERTY(EditAnywhere, meta = (ClampMin = "0", ClampMax = "1"))
-	float DeliveryRuleFailedScale = 0.5f;
-
-	/** Multiplies the base points for a delivery completed by a gate shot. */
+	/** Points paid when a drift reaches charge level 1, 2 and 3, in that order. A level past the list pays nothing. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
-	float GateDeliveryScoreScale = 2.f;
+	TArray<float> DriftLevelPoints = { 500.f, 1000.f, 3000.f };
+
+	/** Combo multiplier added by each drift charge level reached, dimensionless. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float DriftMultStep = 0.25f;
+
+	/** A loose cargo shot at a planet: BasePoints is the fixed payout, plus its multiplier step and window refresh. */
+	UPROPERTY(EditAnywhere)
+	FSKKBScoreEventParams DeliveryLooseCargo{ 1000.f, 0.25f, true };
+
+	/** A special order delivery: BasePoints is multiplied by the cargo type's DeliveryScoreScale and the outcome scale. */
+	UPROPERTY(EditAnywhere)
+	FSKKBScoreEventParams DeliverySpecialOrder{ 30000.f, 1.5f, true };
+
+	/** Multiplies a special order's points when its cargo rule failed; it wins over a perfect delivery, factor. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float DeliveryFailedScale = 0.75f;
+
+	/** Multiplies a special order's points for a perfect delivery (gate shot or fulfilled speed objective), factor. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))
+	float DeliveryPerfectScale = 2.f;
 
 	/** Surface distance of the near-miss band, metres. */
 	UPROPERTY(EditAnywhere, meta = (ClampMin = "0"))

@@ -24,8 +24,8 @@ struct SEIKANKYUBIN_API FSKKBHudOrderContent
 /** A delivery's points as the ticket shows them: base points ×scale, then the sum. */
 struct SEIKANKYUBIN_API FSKKBHudOrderSettlement
 {
-	/** The Base of every Delivery event, added. */
-	float Sum = 0.f;
+	/** The Base of every special order Delivery event, added. */
+	double Sum = 0.0;
 	/** The last Delivery event's points before its scale. */
 	float BasePoints = 0.f;
 	/** The last Delivery event's Scale. */
