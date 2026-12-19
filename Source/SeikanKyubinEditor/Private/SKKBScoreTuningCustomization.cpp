@@ -98,7 +98,7 @@ void FSKKBScoreTuningCustomization::CustomizeDetails(IDetailLayoutBuilder& Detai
 			const auto Base = ChildHandle->GetChildHandle(GET_MEMBER_NAME_CHECKED(FSKKBScoreEventParams, BasePoints));
 			if (Base.IsValid() && Base->IsValidHandle())
 			{
-				(*Category)->AddProperty(Base).DisplayName(ChildHandle->GetPropertyDisplayName());
+				(*Category)->AddProperty(Base).DisplayName(ChildHandle->GetPropertyDisplayName()).ToolTip(ChildHandle->GetToolTipText());
 				continue;
 			}
 		}

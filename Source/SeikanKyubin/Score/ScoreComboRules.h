@@ -63,8 +63,6 @@ struct FScoreEvent
 	int32 Chain = 0;
 	double PoolAfter = 0.0;
 	float MultAfter = 1.f;
-	/** The multiplier this event really added, after the cap. */
-	float MultGain = 0.f;
 	/** A special order's outcome scale; Base already includes it. */
 	float OutcomeScale = 1.f;
 	/** A delivery's cargo and outcome scales multiplied: Base is the delivery's base points times this. */
@@ -114,7 +112,7 @@ struct FScoreComboState
 	int32 DriftLevelsPaid = 0;
 	/** The previous step's riding state, to tell an entry and an exit. */
 	bool bWasRiding = false;
-	/** The pool at the entry of the current ride: its countdown is paused until the ride ends. */
+	/** A combo was open at the entry of the current ride: its countdown is paused until the ride ends. */
 	bool bRideProtected = false;
 	/** The afterburner may not burn until the player presses the key again with energy left. */
 	bool bAfterburnerLocked = false;

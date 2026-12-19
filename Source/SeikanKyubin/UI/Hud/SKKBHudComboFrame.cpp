@@ -66,8 +66,6 @@ FSKKBHudComboFrame FSKKBHudComboFrame::FromDrain(const FSKKBScoreDrain& Drain)
 					: EHudEventKind::NearMiss;
 				Line.Chain = Notice.Event.Chain;
 				Line.bLooseCargo = Notice.Event.bLooseCargo;
-				Line.OutcomeScale = Notice.Event.OutcomeScale;
-				Line.MultGain = Notice.Event.MultGain;
 				Frame.NewEvents.Add(Line);
 			}
 			break;

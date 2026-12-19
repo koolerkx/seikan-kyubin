@@ -46,16 +46,7 @@ FString FHudFormat::Ghost(double Value)
 FString FHudFormat::EventLine(const FHudEventLine& Line)
 {
 	const FString Base = FString::Printf(TEXT("+%s"), *Thousands(Floored(Line.Base)));
-	if (Line.bLooseCargo)
-	{
-		return Line.Count >= 2
-			? FString::Printf(TEXT("%s ×%d %s"), *Line.Label, Line.Count, *Base)
-			: FString::Printf(TEXT("%s %s"), *Line.Label, *Base);
-	}
-
-	const FString Outcome = Line.OutcomeScale != 1.f
-		? FString::Printf(TEXT(" (×%s)"), *FString::SanitizeFloat(Line.OutcomeScale, 0)) : FString();
-	const FString MultGain = Line.Kind == EHudEventKind::Delivery && Line.MultGain > 0.f
-		? FString::Printf(TEXT(" 倍率+%s"), *Mult(Line.MultGain)) : FString();
-	return FString::Printf(TEXT("%s %s%s%s"), *Line.Label, *Base, *Outcome, *MultGain);
+	return Line.bLooseCargo && Line.Count >= 2
+		? FString::Printf(TEXT("%s ×%d %s"), *Line.Label, Line.Count, *Base)
+		: FString::Printf(TEXT("%s %s"), *Line.Label, *Base);
 }

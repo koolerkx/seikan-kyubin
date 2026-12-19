@@ -31,18 +31,6 @@ bool FSKKBHudComboStateTest::RunTest(const FString& Parameters)
 	LooseLine.Base = 1000.f;
 	TestEqual(TEXT("one loose cargo shows only its points"), FHudFormat::EventLine(LooseLine), FString(TEXT("納品 +1,000")));
 
-	FHudEventLine OrderLine;
-	OrderLine.Label = TEXT("納品：冷凍便");
-	OrderLine.Base = 45000.f;
-	OrderLine.OutcomeScale = 0.75f;
-	OrderLine.MultGain = 1.5f;
-	TestEqual(TEXT("a failed order shows its outcome and the multiplier it added"), FHudFormat::EventLine(OrderLine),
-		FString(TEXT("納品：冷凍便 +45,000 (×0.75) 倍率+1.5")));
-	OrderLine.OutcomeScale = 1.f;
-	TestEqual(TEXT("a normal order shows no outcome"), FHudFormat::EventLine(OrderLine), FString(TEXT("納品：冷凍便 +45,000 倍率+1.5")));
-	OrderLine.OutcomeScale = 2.f;
-	TestEqual(TEXT("a perfect order shows its outcome"), FHudFormat::EventLine(OrderLine), FString(TEXT("納品：冷凍便 +45,000 (×2) 倍率+1.5")));
-
 	// Loose cargo merges into the newest loose row, queued or shown, and a trick in between splits it.
 	{
 		FHudEventLine Loose;

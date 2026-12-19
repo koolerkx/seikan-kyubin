@@ -687,7 +687,6 @@ void FScoreComboRulesSpec::Define()
 				TestEqual(TEXT("outcome scale"), Frame.Events[0].OutcomeScale, 0.75f, 1e-6f);
 				TestEqual(TEXT("scale 1.5 x 0.75"), Frame.Events[0].Scale, 1.125f, 1e-6f);
 				TestEqual(TEXT("unchanged multiplier"), Frame.Events[0].MultAfter, 1.f, 1e-6f);
-				TestEqual(TEXT("no multiplier gain"), Frame.Events[0].MultGain, 0.f, 1e-6f);
 				TestFalse(TEXT("not loose cargo"), Frame.Events[0].bLooseCargo);
 				TestEqualSensitive(TEXT("label names the cargo"), Frame.Events[0].Label, FString(TEXT("納品：冷凍便")));
 			}

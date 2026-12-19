@@ -115,10 +115,6 @@ struct FHudEventLine
 	bool bLooseCargo = false;
 	/** How many loose cargo shots the line holds. */
 	int32 Count = 1;
-	/** A special order's outcome scale; 1 shows nothing. Base already includes it. */
-	float OutcomeScale = 1.f;
-	/** The multiplier the event really added; shown on a special order. */
-	float MultGain = 0.f;
 };
 
 /** A settle worth showing: the score that arrived, and whether a planet collision interrupted the combo. The score is paid either way. */

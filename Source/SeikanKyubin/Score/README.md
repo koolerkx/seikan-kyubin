@@ -15,8 +15,8 @@ a 3 s combo window. When the window runs out, a planet is newly hit, or the
 match ends, the pool is paid out as `floor(pool x mult)` into the total, the pool empties and the multiplier returns
 to 1. A combo open when an expressway ride starts is protected while riding: the countdown stands still and the exit
 gives a full 3 s. A round starts with a third of the energy cap, and the afterburner needs a new key press after the
-energy ran out. A new planet contact
-interrupts the combo; `ResetTo` zeroes everything, total and energy included; and the rules themselves
+energy ran out. A new planet contact interrupts the combo. `ResetTo` during play clears the total and the combo but
+keeps the energy and the afterburner's lock; outside play it zeroes everything. The rules themselves
 (`ScoreComboRules.*`, `ScoreNearMiss.cpp`) are plain functions with no UObject, world or HUD type, so they run and
 test without an engine world. The rules are a port of the prototype's `scoring.ts`. The issue has the tables; the
 decisions made beyond them are listed in the pull request that closed the issue.
@@ -149,8 +149,8 @@ Development builds only (`#if !UE_BUILD_SHIPPING`):
 - `skkb.ScoreEvent nearMiss|sharpTurn|drift|delivery` fires one event by hand on the first SKKB ship, for trying
   the HUD and the rules without flying the trick.
 - `skkb.ScoreSettle auto|interrupt|matchEnd` settles the open combo as that kind.
-- `skkb.ScoreReset` resets the first SKKB ship through its own `ResetTo`, which clears the score and combo and also
-  stops the ship where it is: velocity, drift, throttle and afterburner all go. It is how the HUD's reset path is
-  reached until the ship gets a reset key.
+- `skkb.ScoreReset` resets the first SKKB ship through its own `ResetTo`, which clears the score and combo (the energy
+  stays during play) and also stops the ship where it is: velocity, drift, throttle and afterburner all go. It is how
+  the HUD's reset path is reached until the ship gets a reset key.
 - `LogSKKBScore` logs every event (game time, base, pool, multiplier, chain) and every settle (kind, game time, pool,
   multiplier, score, total); the queue and the snapshot are what the HUD reads.

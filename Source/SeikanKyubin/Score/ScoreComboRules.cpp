@@ -342,7 +342,6 @@ void ScoreCombo::ApplyEvent(FScoreComboState& State, FScoreFrame& Frame, ESKKBSc
 	const FSKKBScoreParams& Params, TOptional<float> EnergyGain)
 {
 	const bool bWasClosed = !State.bComboActive;
-	const float MultBefore = State.Mult;
 	State.Energy = FMath::Min(static_cast<double>(Params.EnergyMax), State.Energy + EnergyGain.Get(Base));
 	State.Pool += Base;
 	State.Mult = FMath::Min(Params.MultMax, State.Mult + EventParams.MultStep);
@@ -361,5 +360,4 @@ void ScoreCombo::ApplyEvent(FScoreComboState& State, FScoreFrame& Frame, ESKKBSc
 	Event.Chain = Chain;
 	Event.PoolAfter = State.Pool;
 	Event.MultAfter = State.Mult;
-	Event.MultGain = State.Mult - MultBefore;
 }

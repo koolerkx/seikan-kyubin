@@ -1,10 +1,17 @@
 #include "Misc/AutomationTest.h"
 
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Image.h"
 #include "Engine/World.h"
 #include "Score/SKKBScoreComponent.h"
 #include "Score/Tests/ScoreTestWorld.h"
 #include "Ship/SKKBShipPawn.h"
 #include "UI/Hud/SKKBHudComboFrame.h"
+#include "UI/Hud/SKKBHudComboWidget.h"
+#if WITH_EDITOR
+#include "Editor.h"
+#endif
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -50,6 +57,40 @@ void FSKKBHudComboSpec::Define()
 			TestEqual(TEXT("zero window"), SKKBHudCombo::TimerRatio(1.f, 0.f), 0.f);
 		});
 	});
+
+#if WITH_EDITOR
+	Describe("the protected fill", [this]()
+	{
+		It("fades the rainbow in over ProtectedFadeSeconds when a ride starts, and out when it ends", [this]()
+		{
+			UClass* ComboClass = LoadClass<USKKBHudComboWidget>(nullptr, TEXT("/Game/UI/Hud/WBP_HudCombo.WBP_HudCombo_C"));
+			if (!TestNotNull(TEXT("WBP_HudCombo class"), ComboClass))
+			{
+				return;
+			}
+			USKKBHudComboWidget* Widget = CreateWidget<USKKBHudComboWidget>(GEditor->GetEditorWorldContext().World(), ComboClass);
+			const TSharedRef<SWidget> Slate = Widget->TakeWidget();
+			Widget->ProtectedFadeSeconds = 0.4f;
+			FSKKBHudComboFrame Frame;
+			Frame.ComboTimeLeft = 3.f;
+			Frame.ComboWindowSeconds = 3.f;
+			Frame.bComboActive = true;
+			const auto RainbowAfter = [Widget, &Frame](float Seconds)
+			{
+				Widget->ApplyFrame(Frame, Seconds);
+				return Widget->WidgetTree->FindWidget<UImage>(TEXT("Img_FillRainbow"))->GetRenderOpacity();
+			};
+
+			TestEqual(TEXT("no ride"), RainbowAfter(0.1f), 0.f);
+			Frame.bProtected = true;
+			TestEqual(TEXT("a quarter of the fade in"), RainbowAfter(0.1f), 0.25f, 1e-4f);
+			TestEqual(TEXT("faded in"), RainbowAfter(0.4f), 1.f, 1e-4f);
+			Frame.bProtected = false;
+			TestEqual(TEXT("a quarter of the fade out"), RainbowAfter(0.1f), 0.75f, 1e-4f);
+			TestEqual(TEXT("faded out"), RainbowAfter(0.4f), 0.f, 1e-4f);
+		});
+	});
+#endif
 
 	Describe("the ghost landing", [this]()
 	{
@@ -250,6 +291,12 @@ void FSKKBHudComboSpec::Define()
 			TestEqual(TEXT("the combo window left"), Frame.ComboTimeLeft, 3.f);
 			TestEqual(TEXT("the combo window"), Frame.ComboWindowSeconds, 3.f);
 			TestTrue(TEXT("the combo is open"), Frame.bComboActive);
+			TestFalse(TEXT("the combo is not protected"), Frame.bProtected);
+
+			FSKKBScoreSample Riding = SKKBScoreTest::MakeSample(FVector::ZeroVector);
+			Riding.bRiding = true;
+			Component->StepForTest(Riding, 1.f / 60.f);
+			TestTrue(TEXT("a ride protects it"), Gather().bProtected);
 		});
 
 		It("has no open combo without events", [this]()

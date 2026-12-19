@@ -5,11 +5,13 @@
 #include "Expressway/SKKBExpresswayTuning.h"
 #include "FlightBodyParams.h"
 #include "FlightControlParams.h"
+#include "IDetailPropertyRow.h"
 #include "IDetailTreeNode.h"
 #include "IPropertyRowGenerator.h"
 #include "Modules/ModuleManager.h"
 #include "PropertyEditorDelegates.h"
 #include "PropertyEditorModule.h"
+#include "PropertyHandle.h"
 #include "Score/ScoreComboParams.h"
 #include "SKKBExpresswayTuningCustomization.h"
 #include "SKKBScoreTuningCustomization.h"
@@ -445,6 +447,9 @@ namespace
 		/** Top-level category internal names in the order the tree visits them (the panel's display order). */
 		TArray<FName> CategoryOrder;
 
+		/** Each row's tooltip by its property path, which tells two fields of one name apart. */
+		TMap<FString, FText> ToolTipByPath;
+
 		int32 Count(FName PropertyName) const
 		{
 			const int32* Found = CountByProperty.Find(PropertyName);
@@ -472,11 +477,15 @@ namespace
 		}
 		else if (NodeType == EDetailNodeType::Item)
 		{
-			if (Node->GetRow().IsValid())
+			if (const TSharedPtr<IDetailPropertyRow> Row = Node->GetRow())
 			{
 				OutRows.CountByProperty.FindOrAdd(NodeName)++;
 				OutRows.GroupByProperty.Add(NodeName, Group);
 				OutRows.CategoryByProperty.Add(NodeName, Category);
+				if (const TSharedPtr<IPropertyHandle> Handle = Row->GetPropertyHandle())
+				{
+					OutRows.ToolTipByPath.Add(Handle->GeneratePathToProperty(), Handle->GetToolTipText());
+				}
 			}
 			else
 			{
@@ -908,6 +917,27 @@ void FSKKBTuningLayoutSpec::Define()
 		TestEqual(TEXT("the colliding field is generated exactly once"), Rows.Count(FName(TEXT("CollidingComboValue"))), 1);
 		TestTrue(TEXT("the Energy category is still generated"),
 			Rows.CategoryNames.Contains(FName(TEXT("Energy"))));
+	});
+
+	It("shows only the payout of a special order, with the order's own tooltip", [this]()
+	{
+		USKKBScoreTuning* Tuning = NewObject<USKKBScoreTuning>(GetTransientPackage());
+		FSKKBGeneratedRows Rows;
+		if (!BuildSKKBGeneratedRows(*this, Tuning, USKKBScoreTuning::StaticClass(),
+			FOnGetDetailCustomizationInstance::CreateStatic(&FSKKBScoreTuningCustomization::MakeInstance), Rows))
+		{
+			return;
+		}
+
+		const FText* ToolTip = Rows.ToolTipByPath.Find(TEXT("Score.DeliverySpecialOrder.BasePoints"));
+		if (TestNotNull(TEXT("the payout row"), ToolTip))
+		{
+			const FProperty* Order = FSKKBScoreParams::StaticStruct()->FindPropertyByName(
+				GET_MEMBER_NAME_CHECKED(FSKKBScoreParams, DeliverySpecialOrder));
+			TestEqual(TEXT("its tooltip"), ToolTip->ToString(), Order->GetToolTipText().ToString());
+		}
+		TestFalse(TEXT("no multiplier step row"), Rows.ToolTipByPath.Contains(TEXT("Score.DeliverySpecialOrder.MultStep")));
+		TestTrue(TEXT("loose cargo keeps its multiplier step row"), Rows.ToolTipByPath.Contains(TEXT("Score.DeliveryLooseCargo.MultStep")));
 	});
 
 	It("keeps the default layout when the score handle is invalid", [this]()

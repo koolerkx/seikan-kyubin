@@ -459,6 +459,25 @@ void FSKKBScoreComponentSpec::Define()
 		TestFalse(TEXT("still held"), IsBlockedWith(true));
 	});
 
+	It("reports the combo as protected only while a ride holds its countdown", [this]()
+	{
+		USKKBScoreComponent* Component = Score();
+		if (!TestNotNull(TEXT("score component"), Component))
+		{
+			return;
+		}
+		FSKKBScoreSample Riding = Sample(FVector::ZeroVector);
+		Riding.bRiding = true;
+
+		Component->EmitEventForDebug(ESKKBScoreEventKind::NearMiss);
+		TestFalse(TEXT("before the ride"), Component->GetSnapshot().bComboProtected);
+		Step(Riding, 1.f / 60.f);
+		TestTrue(TEXT("during the ride"), Component->GetSnapshot().bComboProtected);
+		Step(Sample(FVector::ZeroVector), 1.f / 60.f);
+		TestTrue(TEXT("the combo is still open after the ride"), Component->GetSnapshot().bComboActive);
+		TestFalse(TEXT("after the ride"), Component->GetSnapshot().bComboProtected);
+	});
+
 	It("ignores actors that are neither planets nor tagged targets", [this]()
 	{
 		USKKBScoreComponent* Component = Score();
