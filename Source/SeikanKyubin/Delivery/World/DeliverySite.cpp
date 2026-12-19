@@ -46,32 +46,19 @@ float DeliverySiteRadius::EnlargedRadiusCm(const float CaptureRadiusCm, const fl
 	return FMath::Max(CaptureRadiusCm + ShipModelDiameterCm, CollisionRadiusCm + ClearanceCm);
 }
 
-DeliverySiteRadius::FDecision DeliverySiteRadius::Decide(const float OriginalRadiusCm, const float EnlargedRadiusCm,
+float DeliverySiteRadius::FitBetweenNeighboursCm(const float CaptureRadiusCm, const float EnlargedRadiusCm,
 	const TConstArrayView<FNeighbour> Neighbours)
 {
-	FDecision Decision;
-	Decision.AppliedRadiusCm = OriginalRadiusCm;
-	if (EnlargedRadiusCm <= OriginalRadiusCm)
-	{
-		return Decision;
-	}
+	float LimitCm = EnlargedRadiusCm;
 	for (const FNeighbour& Neighbour : Neighbours)
 	{
-		if (OriginalRadiusCm + Neighbour.RadiusCm > Neighbour.MinCentreDistanceCm)
-		{
-			Decision.ConflictPlanetId = Neighbour.PlanetId;
-			Decision.bAlreadyOverlapping = true;
-			return Decision;
-		}
-		if (EnlargedRadiusCm + Neighbour.RadiusCm > Neighbour.MinCentreDistanceCm)
-		{
-			Decision.RejectedRadiusCm = EnlargedRadiusCm;
-			Decision.ConflictPlanetId = Neighbour.PlanetId;
-			return Decision;
-		}
+		const float GapCm = Neighbour.MinCentreDistanceCm - CaptureRadiusCm - Neighbour.CaptureRadiusCm;
+		LimitCm = FMath::Min(LimitCm, CaptureRadiusCm + 0.5f * GapCm);
 	}
-	Decision.AppliedRadiusCm = EnlargedRadiusCm;
-	return Decision;
+	constexpr float StepCm = RadiusStepM * 100.f;
+	// The tolerance keeps float error from taking a step off a radius that is a whole number of them.
+	const float SteppedCm = FMath::FloorToFloat(LimitCm / StepCm + KINDA_SMALL_NUMBER) * StepCm;
+	return FMath::Max(CaptureRadiusCm, SteppedCm);
 }
 
 ADeliverySite::ADeliverySite()

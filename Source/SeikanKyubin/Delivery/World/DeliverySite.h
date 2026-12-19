@@ -28,28 +28,20 @@ enum class EDeliverySiteDismissal : uint8
 	Dropped
 };
 
-/** How large a drop-off site is, and whether the planets around it leave room for that. */
+/** How large a drop-off site is, and how much of that the planets around it leave room for. */
 namespace DeliverySiteRadius
 {
 	/** The sideways slack beyond the planet's collision sphere and the ship's collision radius: 0.2 s of cruise at 60 m/s. */
 	inline constexpr float RadialToleranceM = 12.f;
 
+	/** A drop-off radius is a whole number of these steps, unless the capture radius is larger. */
+	inline constexpr float RadiusStepM = 0.5f;
+
 	/** Another planet's capture sphere and the least distance between the two planets' centres over their orbits. */
 	struct FNeighbour
 	{
-		FName PlanetId;
 		float MinCentreDistanceCm;
-		float RadiusCm;
-	};
-
-	struct FDecision
-	{
-		float AppliedRadiusCm = 0.f;
-		/** The enlarged radius a neighbour refused; 0 when none was refused. */
-		float RejectedRadiusCm = 0.f;
-		/** The neighbour behind a refusal, or one whose sphere met the original radius already. */
-		FName ConflictPlanetId;
-		bool bAlreadyOverlapping = false;
+		float CaptureRadiusCm;
 	};
 
 	/**
@@ -58,8 +50,11 @@ namespace DeliverySiteRadius
 	 */
 	SEIKANKYUBIN_API float EnlargedRadiusCm(float CaptureRadiusCm, float CollisionRadiusCm, float ShipModelRadiusM, float ShipCollisionRadiusM);
 
-	/** EnlargedRadiusCm unless it reaches a neighbour's sphere; then OriginalRadiusCm, which is never made smaller. */
-	SEIKANKYUBIN_API FDecision Decide(float OriginalRadiusCm, float EnlargedRadiusCm, TConstArrayView<FNeighbour> Neighbours);
+	/**
+	 * EnlargedRadiusCm, limited to half the gap between the capture spheres towards each neighbour and rounded down to
+	 * RadiusStepM. Never below CaptureRadiusCm, so two drop-offs meet only where the capture spheres already do.
+	 */
+	SEIKANKYUBIN_API float FitBetweenNeighboursCm(float CaptureRadiusCm, float EnlargedRadiusCm, TConstArrayView<FNeighbour> Neighbours);
 }
 
 class ADeliverySite;

@@ -531,31 +531,40 @@ void FDeliverySiteSpec::Define()
 
 		It("applies the enlarged radius when no neighbour is in reach", [this]()
 		{
-			const TArray<DeliverySiteRadius::FNeighbour> Neighbours = { { TEXT("Far"), 10000.f, 500.f } };
-			const DeliverySiteRadius::FDecision Decision = DeliverySiteRadius::Decide(500.f, 1500.f, Neighbours);
-			TestEqual(TEXT("applied"), Decision.AppliedRadiusCm, 1500.f);
-			TestEqual(TEXT("rejected"), Decision.RejectedRadiusCm, 0.f);
-			TestFalse(TEXT("already overlapping"), Decision.bAlreadyOverlapping);
+			const TArray<DeliverySiteRadius::FNeighbour> Neighbours = { { 10000.f, 500.f } };
+			TestEqual(TEXT("radius"), DeliverySiteRadius::FitBetweenNeighboursCm(500.f, 1500.f, Neighbours), 1500.f);
 		});
 
-		It("keeps the original radius where the enlarged one would reach a neighbour", [this]()
+		It("takes at most half the gap between the capture spheres, of the tightest neighbour", [this]()
 		{
-			const TArray<DeliverySiteRadius::FNeighbour> Neighbours = { { TEXT("Near"), 1800.f, 500.f } };
-			const DeliverySiteRadius::FDecision Decision = DeliverySiteRadius::Decide(500.f, 1500.f, Neighbours);
-			TestEqual(TEXT("applied"), Decision.AppliedRadiusCm, 500.f);
-			TestEqual(TEXT("rejected"), Decision.RejectedRadiusCm, 1500.f);
-			TestTrue(TEXT("neighbour"), Decision.ConflictPlanetId == FName(TEXT("Near")));
-			TestFalse(TEXT("already overlapping"), Decision.bAlreadyOverlapping);
+			const TArray<DeliverySiteRadius::FNeighbour> Neighbours = { { 10000.f, 500.f }, { 1400.f, 500.f }, { 1800.f, 500.f } };
+			TestEqual(TEXT("500 + (1400 - 500 - 500) / 2"), DeliverySiteRadius::FitBetweenNeighboursCm(500.f, 1500.f, Neighbours), 700.f);
 		});
 
-		It("keeps the original radius and reports a neighbour that already overlaps it", [this]()
+		It("rounds down to half a metre and keeps a whole step that float error puts just below", [this]()
 		{
-			const TArray<DeliverySiteRadius::FNeighbour> Neighbours = { { TEXT("Touching"), 900.f, 500.f } };
-			const DeliverySiteRadius::FDecision Decision = DeliverySiteRadius::Decide(500.f, 1500.f, Neighbours);
-			TestEqual(TEXT("applied"), Decision.AppliedRadiusCm, 500.f);
-			TestEqual(TEXT("rejected"), Decision.RejectedRadiusCm, 0.f);
-			TestTrue(TEXT("already overlapping"), Decision.bAlreadyOverlapping);
-			TestTrue(TEXT("neighbour"), Decision.ConflictPlanetId == FName(TEXT("Touching")));
+			TestEqual(TEXT("19.1 m"), DeliverySiteRadius::FitBetweenNeighboursCm(1400.f, 1910.f, {}), 1900.f);
+			TestEqual(TEXT("25.99 m"), DeliverySiteRadius::FitBetweenNeighboursCm(2080.f, 2599.f, {}), 2550.f);
+			TestEqual(TEXT("26 m less float error"), DeliverySiteRadius::FitBetweenNeighboursCm(2080.f, 2599.9995f, {}), 2600.f);
+		});
+
+		It("keeps two neighbouring drop-offs apart where both enlarged radii would meet", [this]()
+		{
+			const float SmallCaptureCm = 1400.f;
+			const float LargeCaptureCm = 2080.f;
+			const float CentreDistanceCm = 4500.f;
+			TestTrue(TEXT("the enlarged radii meet"), 2000.f + 2600.f > CentreDistanceCm);
+			const float SmallCm = DeliverySiteRadius::FitBetweenNeighboursCm(SmallCaptureCm, 2000.f, { { CentreDistanceCm, LargeCaptureCm } });
+			const float LargeCm = DeliverySiteRadius::FitBetweenNeighboursCm(LargeCaptureCm, 2600.f, { { CentreDistanceCm, SmallCaptureCm } });
+			TestEqual(TEXT("small planet"), SmallCm, 1900.f);
+			TestEqual(TEXT("large planet"), LargeCm, 2550.f);
+			TestTrue(TEXT("apart"), SmallCm + LargeCm <= CentreDistanceCm);
+		});
+
+		It("never goes below the capture radius", [this]()
+		{
+			TestEqual(TEXT("the capture spheres overlap already"), DeliverySiteRadius::FitBetweenNeighboursCm(500.f, 1500.f, { { 900.f, 500.f } }), 500.f);
+			TestEqual(TEXT("the step below is inside the capture sphere"), DeliverySiteRadius::FitBetweenNeighboursCm(2080.f, 2090.f, {}), 2080.f);
 		});
 	});
 

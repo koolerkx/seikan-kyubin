@@ -279,7 +279,7 @@ void FSpecialCargoRunSitesSpec::Define()
 		}
 	});
 
-	It("keeps the original radius of a dropoff site whose enlarged radius would reach a neighbour's capture sphere", [this]()
+	It("gives a dropoff site half the gap to a neighbour's capture sphere when the enlarged radius would take more", [this]()
 	{
 		APlanet* Planet = SizeTargetPlanet();
 		APlanet* Neighbour = SKKBScoreTest::SpawnScoreTestPlanet(World, FVector::ZeroVector, 1000.f);
@@ -289,10 +289,9 @@ void FSpecialCargoRunSitesSpec::Define()
 		}
 		GiveCaptureSphere(*Neighbour);
 		const float CaptureRadiusCm = Planet->GetCaptureRadius();
-		const float EnlargedRadiusCm = EnlargedRadiusCmOf(*Planet);
-		TestTrue(TEXT("the radius would be enlarged"), EnlargedRadiusCm > CaptureRadiusCm);
-		// The spheres are clear of each other at the original radius and touch at the enlarged one.
-		const double CentreDistanceCm = 0.5 * (CaptureRadiusCm + EnlargedRadiusCm) + Neighbour->GetCaptureRadius();
+		constexpr float GapCm = 400.f;
+		TestTrue(TEXT("the enlarged radius takes more than half the gap"), EnlargedRadiusCmOf(*Planet) > CaptureRadiusCm + 0.5f * GapCm);
+		const double CentreDistanceCm = CaptureRadiusCm + GapCm + Neighbour->GetCaptureRadius();
 		Neighbour->SetActorLocation(Planet->GetActorLocation() + FVector(CentreDistanceCm, 0.0, 0.0));
 		TestEqual(TEXT("the planets' least distance is the current one without an orbit"),
 			Planet->GetMinimumCentreDistanceCm(*Neighbour), CentreDistanceCm, 0.01);
@@ -302,7 +301,7 @@ void FSpecialCargoRunSitesSpec::Define()
 		if (TestNotNull(TEXT("site"), Site))
 		{
 			TestEqual(TEXT("original radius"), Site->GetOriginalRadiusCm(), CaptureRadiusCm);
-			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), CaptureRadiusCm);
+			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), CaptureRadiusCm + 0.5f * GapCm, 0.01f);
 		}
 	});
 
@@ -324,6 +323,59 @@ void FSpecialCargoRunSitesSpec::Define()
 			TestEqual(TEXT("applied radius"), Site->GetRadiusCm(), CaptureRadiusCm);
 		}
 	});
+}
+
+BEGIN_DEFINE_SPEC(FPlanetSpacingSpec, "SKKB.Delivery.PlanetSpacing",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	UWorld* World = nullptr;
+
+END_DEFINE_SPEC(FPlanetSpacingSpec)
+
+void FPlanetSpacingSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		World = UWorld::CreateWorld(EWorldType::Game, false);
+		World->InitializeActorsForPlay(FURL());
+	});
+
+	AfterEach([this]()
+	{
+		World->DestroyWorld(false);
+		World = nullptr;
+	});
+
+	// Two drop-offs stay apart by rule as long as these spheres do.
+	for (const TCHAR* Name : { TEXT("DA_StellarSystem_Home"), TEXT("DA_StellarSystem_Dense"), TEXT("DA_StellarSystem_Sparse") })
+	{
+		It(FString::Printf(TEXT("keeps the capture spheres of %s apart over every orbit"), Name), [this, Name]()
+		{
+			UStellarSystemDefinition* Definition = LoadObject<UStellarSystemDefinition>(nullptr, *FString::Printf(TEXT("/Game/Stellar/%s.%s"), Name, Name));
+			if (!TestNotNull(TEXT("definition"), Definition))
+			{
+				return;
+			}
+			AStellarSystemActor* System = World->SpawnActorDeferred<AStellarSystemActor>(AStellarSystemActor::StaticClass(), FTransform::Identity);
+			System->Definition = Definition;
+			System->FinishSpawning(FTransform::Identity);
+
+			TArray<TObjectPtr<APlanet>> Planets;
+			System->GetPlanets().GenerateValueArray(Planets);
+			TestEqual(TEXT("every planet is built"), Planets.Num(), Definition->Planets.Num());
+			for (int32 First = 0; First < Planets.Num(); ++First)
+			{
+				const APlanet& Planet = *Planets[First];
+				TestTrue(FString::Printf(TEXT("%s can capture"), *Planet.PlanetId.ToString()), Planet.CanCapture());
+				for (int32 Second = First + 1; Second < Planets.Num(); ++Second)
+				{
+					const APlanet& Other = *Planets[Second];
+					const double GapCm = Planet.GetMinimumCentreDistanceCm(Other) - Planet.GetCaptureRadius() - Other.GetCaptureRadius();
+					TestTrue(FString::Printf(TEXT("%s and %s: gap %.0f cm"), *Planet.PlanetId.ToString(), *Other.PlanetId.ToString(), GapCm), GapCm >= 0.0);
+				}
+			}
+		});
+	}
 }
 
 #endif

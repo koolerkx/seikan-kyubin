@@ -197,21 +197,13 @@ float USpecialCargoRunComponent::ChooseDropoffRadiusCm(const APlanet& Planet) co
 		const APlanet* Other = *It;
 		if (Other != &Planet && Other->CanCapture())
 		{
-			Neighbours.Add({ Other->PlanetId, static_cast<float>(Planet.GetMinimumCentreDistanceCm(*Other)), Other->GetCaptureRadius() });
+			Neighbours.Add({ static_cast<float>(Planet.GetMinimumCentreDistanceCm(*Other)), Other->GetCaptureRadius() });
 		}
 	}
-	const DeliverySiteRadius::FDecision Decision = DeliverySiteRadius::Decide(CaptureRadiusCm, EnlargedRadiusCm, Neighbours);
-	if (Decision.bAlreadyOverlapping)
-	{
-		UE_LOG(LogSpecialCargo, Log, TEXT("Delivery site of %s keeps radius %.0f cm: it already overlaps the capture sphere of %s"),
-			*Planet.PlanetId.ToString(), CaptureRadiusCm, *Decision.ConflictPlanetId.ToString());
-	}
-	else if (Decision.RejectedRadiusCm > 0.f)
-	{
-		UE_LOG(LogSpecialCargo, Log, TEXT("Delivery site of %s keeps radius %.0f cm: the enlarged %.0f cm would overlap %s"),
-			*Planet.PlanetId.ToString(), CaptureRadiusCm, Decision.RejectedRadiusCm, *Decision.ConflictPlanetId.ToString());
-	}
-	return Decision.AppliedRadiusCm;
+	const float RadiusCm = DeliverySiteRadius::FitBetweenNeighboursCm(CaptureRadiusCm, EnlargedRadiusCm, Neighbours);
+	UE_LOG(LogSpecialCargo, Log, TEXT("Drop-off radius of %s: %.0f cm (capture %.0f cm, enlarged %.0f cm)"),
+		*Planet.PlanetId.ToString(), RadiusCm, CaptureRadiusCm, EnlargedRadiusCm);
+	return RadiusCm;
 }
 
 void USpecialCargoRunComponent::ShowPickupSites()

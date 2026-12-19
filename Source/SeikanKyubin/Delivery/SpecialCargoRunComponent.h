@@ -42,7 +42,7 @@ private:
 	void HandleFact(const FDeliveryFact& Fact);
 	void BindToShip(ASKKBShipPawn* Ship);
 	void SpawnSite(EDeliverySitePurpose Purpose, FOrderId OrderId, const FDeliveryPlaceRef& Place);
-	/** The planet's capture radius enlarged for a drop-off, or the capture radius where a neighbour's sphere is in the way. */
+	/** The planet's capture radius enlarged for a drop-off, as far as the planets around it leave room. */
 	float ChooseDropoffRadiusCm(const APlanet& Planet) const;
 	/** Spawns the pickup site of every offered order that has none, unless an order is carried. */
 	void ShowPickupSites();
