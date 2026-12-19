@@ -389,6 +389,28 @@ void FSKKBHudComboGhostSpec::Define()
 		}
 		TestFalse(TEXT("never lands"), bLanded);
 	});
+
+	It("withholds a settle whose ghost was replaced in flight until the next ghost lands", [this]()
+	{
+		FHudComboState Combo;
+		Combo.Settle(1000.0, false);
+		Combo.Update(0.5f, 0.0, 0.0, 1.f);
+		TestEqual(TEXT("the first settle"), Combo.PendingScore(), 1000.0);
+
+		Combo.Settle(300.0, false);
+		TestEqual(TEXT("both settles"), Combo.PendingScore(), 1300.0);
+		Combo.Update(0.5f, 0.0, 0.0, 1.f);
+		TestEqual(TEXT("both until the second ghost lands"), Combo.PendingScore(), 1300.0);
+		Combo.Update(0.5f, 0.0, 0.0, 1.f);
+		TestEqual(TEXT("both released at the landing"), Combo.PendingScore(), 0.0);
+
+		Combo.Settle(50.0, false);
+		TestEqual(TEXT("a landed settle is not carried"), Combo.PendingScore(), 50.0);
+		Combo.Reset();
+		TestEqual(TEXT("a reset releases it"), Combo.PendingScore(), 0.0);
+		Combo.Settle(70.0, false);
+		TestEqual(TEXT("a reset settle is not carried"), Combo.PendingScore(), 70.0);
+	});
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS

@@ -138,6 +138,7 @@ void FHudComboState::Settle(double InScore, bool bInterrupt)
 	PendingEvents.Reset();
 	EventCooldown = 0.f;
 
+	CarriedPending = PendingScore();
 	bGhost = true;
 	GhostAge = 0.f;
 	bGhostFading = false;

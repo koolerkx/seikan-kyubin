@@ -60,9 +60,8 @@ public:
 	/** Where the settle ghost lands, in absolute Slate units; without one the ghost only shakes. */
 	void SetGhostTarget(const FVector2D& TargetAbsolute);
 
-	/** A settle ghost is up and has not reached SCORE yet. */
-	bool IsGhostFlying() const { return Combo.bGhost && Combo.GhostFly() < 1.f; }
-	double PendingScore() const { return IsGhostFlying() ? Combo.GhostCount.To : 0.0; }
+	/** The settled scores that have not reached SCORE yet. */
+	double PendingScore() const { return Combo.PendingScore(); }
 
 	/** True on the ApplyFrame in which the settle ghost reaches SCORE. */
 	bool HasSettleGhostJustLanded() const { return Combo.HasSettleGhostJustLanded(); }

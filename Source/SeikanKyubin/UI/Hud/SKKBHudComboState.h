@@ -192,7 +192,13 @@ struct SEIKANKYUBIN_API FHudComboState
 	bool bGhostFading = false;
 	float GhostFadeAge = 0.f;
 
+	/** The scores of the ghosts that the current one replaced before they landed. */
+	double CarriedPending = 0.0;
+
 	bool IsGhostShown() const { return bGhost || bGhostFading; }
+
+	/** The settled scores SCORE must not show yet: the flying ghost's and those it carries; 0 once it lands. */
+	double PendingScore() const { return bGhost && GhostFly() < 1.f ? GhostCount.To + CarriedPending : 0.0; }
 
 	void Reset();
 
