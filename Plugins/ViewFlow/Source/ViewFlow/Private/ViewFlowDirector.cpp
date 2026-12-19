@@ -2,8 +2,11 @@
 
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InputComponent.h"
+#include "Engine/Level.h"
+#include "Engine/LevelStreamingDynamic.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedPlayerInput.h"
 #include "InputAction.h"
@@ -121,6 +124,7 @@ void AViewFlowDirector::BeginPlay()
 
 void AViewFlowDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	RestoreGameplayVisibility();
 	GetWorld()->OnWorldBeginPlay.Remove(MenuLoadHandle);
 	MenuLoadHandle.Reset();
 	if (bLookContextAdded)
@@ -195,6 +199,8 @@ void AViewFlowDirector::Snap(const FName View)
 	}
 	SettleOn(View, *Target);
 	UpdateMenuVisibility();
+	WriteMenuParameters();
+	UpdateGameplayVisibility();
 }
 
 void AViewFlowDirector::SettleOn(const FName View, const FViewFlowView& Target)
@@ -384,6 +390,7 @@ void AViewFlowDirector::Apply()
 	FollowSubject();
 	UpdateMenuVisibility();
 	WriteMenuParameters();
+	UpdateGameplayVisibility();
 #if !UE_BUILD_SHIPPING
 	LogFrame();
 #endif
@@ -506,6 +513,69 @@ void AViewFlowDirector::UpdateMenuVisibility()
 	MenuScene.CheckMaterialsOnce(MenuActors);
 	MenuScene.SetShown(MenuActors, Frame.Cover > 0.f);
 	MenuScene.FadeLights(MenuActors, GetMenuLightWeight());
+}
+
+void AViewFlowDirector::UpdateGameplayVisibility()
+{
+	APlayerController* Controller = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+	if (!Controller)
+	{
+		return;
+	}
+
+	if (Frame.Cover <= 0.f || !FMath::IsNearlyZero(Frame.IrisRadiusPx, 0.5f))
+	{
+		RestoreGameplayVisibility();
+		return;
+	}
+
+	const APawn* Subject = ControlledSubject.Get();
+	const ULevel* MenuLevel = MenuScene.Streaming ? MenuScene.Streaming->GetLoadedLevel() : nullptr;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		AActor* Actor = *It;
+		if (!Actor || Actor == this || Actor == Subject || Actor->GetLevel() == MenuLevel)
+		{
+			continue;
+		}
+
+		bool bBelongsToSubject = false;
+		for (const AActor* CandidateOwner = Actor->GetOwner(); CandidateOwner; CandidateOwner = CandidateOwner->GetOwner())
+		{
+			if (CandidateOwner == Subject)
+			{
+				bBelongsToSubject = true;
+				break;
+			}
+		}
+		for (const AActor* Parent = Actor->GetAttachParentActor(); !bBelongsToSubject && Parent; Parent = Parent->GetAttachParentActor())
+		{
+			bBelongsToSubject = Parent == Subject;
+		}
+		if (bBelongsToSubject || HiddenGameplayActors.Contains(Actor))
+		{
+			continue;
+		}
+
+		Controller->HiddenActors.AddUnique(Actor);
+		HiddenGameplayActors.Add(Actor);
+	}
+}
+
+void AViewFlowDirector::RestoreGameplayVisibility()
+{
+	APlayerController* Controller = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+	if (Controller)
+	{
+		for (const TWeakObjectPtr<AActor>& Actor : HiddenGameplayActors)
+		{
+			if (Actor.IsValid())
+			{
+				Controller->HiddenActors.Remove(Actor.Get());
+			}
+		}
+	}
+	HiddenGameplayActors.Reset();
 }
 
 float AViewFlowDirector::GetMenuLightWeight() const

@@ -38,6 +38,11 @@ void UViewFlowStageWidget::SetIrisActive(const bool bActive)
 {
 	MenuLayer->SetRetainRendering(bActive);
 	WorldLayer->SetRetainRendering(bActive);
+	if (ForegroundIrisLayer)
+	{
+		ForegroundIrisLayer->SetRetainRendering(bActive);
+		ForegroundIrisLayer->SetVisibility(bActive ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	}
 }
 
 void UViewFlowStageWidget::SetLayersShown(const bool bMenuShown, const bool bWorldShown)
@@ -81,6 +86,26 @@ void UViewFlowStageWidget::NativeOnInitialized()
 	MenuStage->SetHeightOverride(DesignSize.Y);
 	WorldStage->SetWidthOverride(DesignSize.X);
 	WorldStage->SetHeightOverride(DesignSize.Y);
+	CreateForegroundIris();
+}
+
+void UViewFlowStageWidget::CreateForegroundIris()
+{
+	if (!Root || ForegroundIrisLayer)
+	{
+		return;
+	}
+
+	ForegroundIrisLayer = NewObject<URetainerBox>(this, TEXT("ForegroundIrisLayer"));
+	UBorder* Fill = NewObject<UBorder>(ForegroundIrisLayer, TEXT("ForegroundIrisFill"));
+	Fill->SetBrushColor(FLinearColor::FromSRGBColor(FColor(239, 85, 158)));
+	ForegroundIrisLayer->SetContent(Fill);
+
+	UOverlaySlot* ForegroundSlot = Root->AddChildToOverlay(ForegroundIrisLayer);
+	ForegroundSlot->SetHorizontalAlignment(HAlign_Fill);
+	ForegroundSlot->SetVerticalAlignment(VAlign_Fill);
+	SetUpIrisLayer(*ForegroundIrisLayer, 1.f);
+	ForegroundIrisLayer->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 bool UViewFlowStageWidget::Initialize()

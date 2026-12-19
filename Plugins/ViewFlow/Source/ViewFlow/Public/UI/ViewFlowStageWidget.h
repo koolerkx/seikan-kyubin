@@ -49,6 +49,10 @@ protected:
 private:
 	/** Draws the layer's retained rendering through the iris material, outside the circle for Side 1 and inside for Side 0. */
 	void SetUpIrisLayer(URetainerBox& Layer, float Side);
+	void CreateForegroundIris();
+
+	UPROPERTY(meta=(BindWidget))
+	TObjectPtr<UOverlay> Root;
 
 	UPROPERTY(meta=(BindWidget))
 	TObjectPtr<URetainerBox> MenuLayer;
@@ -76,4 +80,7 @@ private:
 
 	UPROPERTY(meta=(BindWidgetOptional))
 	TObjectPtr<UBorder> DebugOutline;
+
+	UPROPERTY(Transient)
+	TObjectPtr<URetainerBox> ForegroundIrisLayer;
 };

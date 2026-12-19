@@ -246,6 +246,8 @@ private:
 	void LoadMenuLevel();
 	void FollowSubject();
 	void UpdateMenuVisibility();
+	void UpdateGameplayVisibility();
+	void RestoreGameplayVisibility();
 	/** The share of the menu lights' authored intensity at this frame's cover. */
 	float GetMenuLightWeight() const;
 	void WriteMenuParameters();
@@ -279,6 +281,7 @@ private:
 	FDelegateHandle MenuLoadHandle;
 	UPROPERTY(Transient)
 	FViewFlowMenuSceneInstance MenuScene;
+	TArray<TWeakObjectPtr<AActor>> HiddenGameplayActors;
 	FViewFlowCameraRun CameraRun;
 	TWeakObjectPtr<UViewFlowCameraModifier> CameraModifier;
 };
