@@ -362,7 +362,7 @@ void USKKBScoreComponent::HandleBeforeCommand(float DeltaSeconds)
 		return;
 	}
 
-	const bool bAllowed = UpdateAfterburnerGate(Ship->IsAfterburnerKeyHeld());
+	const bool bAllowed = UpdateAfterburnerGate(Ship->IsUnblockedAfterburnerHeld());
 	if (!bAllowed)
 	{
 		Ship->BlockInput(SKKBShipReasons::AfterburnerGate, static_cast<int32>(EFlightInputMask::Afterburner));

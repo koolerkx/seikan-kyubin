@@ -59,6 +59,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Flight")
 	bool GetUnblockedStick(float& OutTurn, float& OutPitch) const;
 
+	/** The afterburner button from the current Tick and before any input block; set, like the stick, before OnBeforeCommand fires. */
+	bool IsUnblockedAfterburnerHeld() const { return bUnblockedAfterburnerHeld; }
+
 	UFUNCTION(BlueprintPure, Category = "Flight")
 	UStaticMeshComponent* GetBody() const { return Body; }
 
@@ -344,6 +347,7 @@ private:
 	float UnblockedStickTurn = 0.f;
 	float UnblockedStickPitch = 0.f;
 	bool bHasUnblockedStick = false;
+	bool bUnblockedAfterburnerHeld = false;
 	/** The missing-Enhanced-Input warning is said once per pawn, however often it is possessed. */
 	bool bWarnedNoEnhancedInput = false;
 	/** The chase camera's no-chase-arm warning is said once per pawn. */

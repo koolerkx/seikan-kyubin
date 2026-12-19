@@ -280,13 +280,6 @@ void ASKKBShipPawn::ResetToSpawn()
 	ResetTo(SpawnTransform);
 }
 
-bool ASKKBShipPawn::IsAfterburnerKeyHeld() const
-{
-	const UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent);
-	const UInputAction* Afterburner = GetInputActions().Afterburner.Get();
-	return EnhancedInput && Afterburner && EnhancedInput->GetBoundActionValue(Afterburner).Get<bool>();
-}
-
 bool ASKKBShipPawn::EnsureContactCallback()
 {
 	if (ContactCallback) return true;

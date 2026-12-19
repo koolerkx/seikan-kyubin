@@ -103,9 +103,6 @@ public:
 
 	bool ShouldPresentBoundaryWarning() const;
 
-	/** The afterburner key as the player holds it, before any input block; false without an enhanced input component. */
-	bool IsAfterburnerKeyHeld() const;
-
 	FOnShipBoundaryImpact OnBoundaryImpact;
 
 	/** The wing tip trails and the speed lines. */

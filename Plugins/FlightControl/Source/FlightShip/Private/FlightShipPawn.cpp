@@ -517,6 +517,7 @@ void AFlightShipPawn::Tick(float DeltaSeconds)
 	UnblockedStickTurn = UnblockedCommand.Turn;
 	UnblockedStickPitch = UnblockedCommand.Pitch;
 	bHasUnblockedStick = true;
+	bUnblockedAfterburnerHeld = RawUnblocked.bAfterburner;
 	// Gameplay that acts on this frame's stick and flight state sets its blocks, biases, carries and speed override
 	// here: everything below reads them, so they fly in this frame's command (OnBeforeCommand). The broadcast is a
 	// scope like the end-of-Tick one, so a handler's ResetTo or TeleportTo queues its notifications until the hook

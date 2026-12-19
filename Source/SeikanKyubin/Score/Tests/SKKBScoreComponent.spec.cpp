@@ -424,6 +424,41 @@ void FSKKBScoreComponentSpec::Define()
 		TestEqual(TEXT("only the round start energy, no pickup energy"), FreshScore->GetSnapshot().Energy, 1000.f / 3.f, 1e-3f);
 	});
 
+	It("blocks the afterburner until there is energy and a new press of the button", [this]()
+	{
+		ASKKBGameState* GameState = World->SpawnActor<ASKKBGameState>(ASKKBGameState::StaticClass(), FTransform::Identity);
+		if (!TestNotNull(TEXT("game state"), GameState))
+		{
+			return;
+		}
+		World->SetGameState(GameState);
+		ASKKBShipPawn* FreshShip = SKKBScoreTest::SpawnShip(World);
+		USKKBScoreComponent* FreshScore = FreshShip ? FreshShip->GetScoreComponent() : nullptr;
+		if (!TestNotNull(TEXT("fresh score component"), FreshScore))
+		{
+			return;
+		}
+		FreshShip->DispatchBeginPlay();
+		FreshScore->SetTuningForTest(SKKBScoreTest::MakeTestTuning(FreshShip));
+		UGameRoundClockComponent* RoundClock = GameState->GetGameRoundClock();
+		RoundClock->BeginRoundForTest(true, 5.f);
+		const auto IsBlockedWith = [FreshShip](bool bAfterburnerHeld)
+		{
+			FFlightRawInput Raw;
+			Raw.bAfterburner = bAfterburnerHeld;
+			FreshShip->SetDebugInputOverride(true, Raw);
+			static_cast<AActor*>(FreshShip)->Tick(1.f / 60.f);
+			return (FreshShip->GetBlockedInput() & static_cast<int32>(EFlightInputMask::Afterburner)) != 0;
+		};
+
+		TestTrue(TEXT("no energy during the opening"), IsBlockedWith(true));
+		RoundClock->AdvanceForTest(5.f);
+		TestTrue(TEXT("energy, but the press is the old one"), IsBlockedWith(true));
+		TestTrue(TEXT("released"), IsBlockedWith(false));
+		TestFalse(TEXT("pressed again"), IsBlockedWith(true));
+		TestFalse(TEXT("still held"), IsBlockedWith(true));
+	});
+
 	It("ignores actors that are neither planets nor tagged targets", [this]()
 	{
 		USKKBScoreComponent* Component = Score();
